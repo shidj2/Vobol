@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Active Vocab Lab | Liquid Glass 進階單字實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --glass-bg: linear-gradient(145deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.04) 55%, rgba(255,255,255,0.09) 100%);
+      --glass-bg-strong: linear-gradient(155deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.06) 52%, rgba(255,255,255,0.12) 100%);
+      --glass-shadow: inset 0 1.5px 1.5px rgba(255,255,255,0.48), inset 0 -1px 2px rgba(255,255,255,0.14), inset 1px 0 1px rgba(120,240,255,0.18), 0 22px 48px rgba(0,0,0,0.52), 0 6px 18px rgba(0,0,0,0.28);
+      --glass-shadow-sm: inset 0 1px 1.2px rgba(255,255,255,0.42), inset 0 -1px 1.5px rgba(255,255,255,0.12), 0 10px 24px rgba(0,0,0,0.38);
+      --text-primary: #ffffff;
+      --text-secondary: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-teal: #2dd4bf;
+      --accent-gold: #fbbf24;
+      --accent-coral: #fb7185;
+      --radius-card: 30px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: #050914;
+      color: var(--text-primary);
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      overscroll-behavior-y: contain;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding-top: var(--sat);
+      padding-bottom: calc(92px + var(--sab));
+      overflow-x: hidden;
+    }
+
+    /* ==================== ATMOSPHERIC LIQUID BACKDROP ==================== */
+    .ambient-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 10%, #0b1936 0%, #050914 60%, #03060f 100%);
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      opacity: 0.58;
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      top: -80px;
+      left: -60px;
+      background: radial-gradient(circle, rgba(0, 229, 255, 0.72) 0%, rgba(14, 165, 233, 0.15) 65%, transparent 100%);
+      animation: drift1 18s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 380px;
+      height: 380px;
+      top: 32%;
+      right: -110px;
+      background: radial-gradient(circle, rgba(29, 233, 182, 0.62) 0%, rgba(13, 148, 136, 0.14) 65%, transparent 100%);
+      animation: drift2 22s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 320px;
+      height: 320px;
+      bottom: -60px;
+      left: 12%;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.55) 0%, rgba(37, 99, 235, 0.18) 65%, transparent 100%);
+      animation: drift3 25s ease-in-out infinite alternate;
+    }
+
+    .mesh-ribbon {
+      position: absolute;
+      width: 140%;
+      height: 220px;
+      top: 24%;
+      left: -20%;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.16), rgba(45, 212, 191, 0.18), rgba(139, 92, 246, 0.14), transparent);
+      filter: blur(44px);
+      transform: rotate(-14deg);
+      animation: ribbonFloat 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(55px, 65px) scale(1.15); }
+    }
+    @keyframes drift2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-60px, -45px) scale(1.12); }
+    }
+    @keyframes drift3 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(45px, -55px) scale(1.18); }
+    }
+    @keyframes ribbonFloat {
+      0% { transform: rotate(-14deg) translateY(0px); }
+      100% { transform: rotate(-8deg) translateY(40px); }
+    }
+
+    /* ==================== LIQUID GLASS SYSTEM ==================== */
+    .liquid-glass {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px) saturate(195%) brightness(1.06);
+      -webkit-backdrop-filter: blur(26px) saturate(195%) brightness(1.06);
+      box-shadow: var(--glass-shadow);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      isolation: isolate;
+    }
+
+    /* Optical Specular Rim (Curved Edge Refraction) */
+    .liquid-glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.25px;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.65) 0%,
+        rgba(125, 249, 255, 0.32) 22%,
+        rgba(255, 255, 255, 0.06) 52%,
+        rgba(255, 255, 255, 0.24) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Top-edge curved glass gloss & subtle SVG refraction layer */
+    .liquid-glass-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        420px circle at var(--mx, 28%) var(--my, 12%),
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(120, 240, 255, 0.08) 28%,
+        transparent 62%
+      );
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity 0.25s ease;
+    }
+
+    .liquid-pill {
+      position: relative;
+      background: linear-gradient(145deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.04) 60%, rgba(255,255,255,0.09) 100%);
+      backdrop-filter: blur(22px) saturate(190%) brightness(1.06);
+      -webkit-backdrop-filter: blur(22px) saturate(190%) brightness(1.06);
+      box-shadow: var(--glass-shadow-sm);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-pill);
+      color: var(--text-primary);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+
+    .liquid-pill:active {
+      transform: scale(0.95);
+    }
+
+    .liquid-pill.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.42) 0%, rgba(45, 212, 191, 0.34) 100%);
+      border-color: rgba(186, 230, 253, 0.65);
+      box-shadow: inset 0 1.5px 2px rgba(255,255,255,0.6), 0 8px 22px rgba(56, 189, 248, 0.28);
+      color: #ffffff;
+    }
+
+    .liquid-pill.fav-active {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.38) 0%, rgba(245, 158, 11, 0.28) 100%);
+      border-color: rgba(253, 224, 71, 0.65);
+      box-shadow: inset 0 1.5px 2px rgba(255,255,255,0.6), 0 8px 22px rgba(251, 191, 36, 0.25);
+    }
+
+    .crisp-text {
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.38);
+    }
+
+    /* ==================== LAYOUT ==================== */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 10px 14px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 10px 14px 8px;
+      width: 100%;
+    }
+
+    .header-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 26px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.75), rgba(45, 212, 191, 0.72));
+      box-shadow: inset 0 1.5px 2px rgba(255,255,255,0.75), 0 6px 16px rgba(56, 189, 248, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #04101f;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin: 0;
+      color: #ffffff;
+    }
+
+    .brand-sub {
+      font-size: 10.5px;
+      color: #cbd5e1;
+      margin: 1px 0 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .hdr-btn {
+      height: 36px;
+      padding: 0 11px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    /* Storage Warning Banner */
+    .storage-warning {
+      display: none;
+      margin: 0 auto 8px;
+      padding: 8px 14px;
+      border-radius: 16px;
+      font-size: 11.5px;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      text-align: center;
+    }
+
+    /* Category Pills */
+    .cat-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 10px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .cat-strip::-webkit-scrollbar { display: none; }
+
+    .cat-chip {
+      height: 36px;
+      padding: 0 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Status Row */
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      padding: 0 4px 8px;
+      gap: 8px;
+    }
+
+    /* ==================== 3D FLASHCARD STAGE (NO CLIPPING) ==================== */
+    .card-stage {
+      position: relative;
+      width: 100%;
+      height: clamp(320px, 54dvh, 460px);
+      perspective: 1300px;
+      margin-bottom: 12px;
+      touch-action: pan-y;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-card);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 20px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.22) transparent;
+    }
+
+    .card-face::-webkit-scrollbar {
+      width: 4px;
+    }
+    .card-face::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.22);
+      border-radius: 999px;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    .swipe-badge {
+      position: absolute;
+      top: 22px;
+      z-index: 25;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: opacity 0.12s ease;
+    }
+    .swipe-badge-left {
+      right: 20px;
+      background: rgba(251, 113, 133, 0.25);
+      border: 1.5px solid rgba(251, 113, 133, 0.85);
+      color: #fecdd3;
+    }
+    .swipe-badge-right {
+      left: 20px;
+      background: rgba(45, 212, 191, 0.25);
+      border: 1.5px solid rgba(45, 212, 191, 0.85);
+      color: #ccfbf1;
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .cat-tag {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #bae6fd;
+    }
+
+    .star-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: rgba(255, 255, 255, 0.65);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease, background 0.2s ease;
+    }
+    .star-btn.is-fav {
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.2);
+      border-color: rgba(253, 224, 71, 0.55);
+      text-shadow: 0 0 12px rgba(251, 191, 36, 0.75);
+    }
+    .star-btn:active {
+      transform: scale(1.22);
+    }
+
+    .front-center {
+      margin: auto 0;
+      text-align: center;
+      padding: 14px 0;
+      position: relative;
+      z-index: 3;
+    }
+
+    .word-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pos-tag {
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: rgba(45, 212, 191, 0.2);
+      border: 1px solid rgba(45, 212, 191, 0.4);
+      color: #5eead4;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .ipa-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+
+    .main-word {
+      font-size: clamp(32px, 8.5vw, 44px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin: 0 0 18px;
+      color: #ffffff;
+      word-break: break-word;
+      line-height: 1.12;
+    }
+
+    .audio-circle-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #7dd3fc;
+      margin: 0 auto;
+    }
+
+    .front-hint {
+      text-align: center;
+      font-size: 12px;
+      color: #cbd5e1;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      position: relative;
+      z-index: 3;
+    }
+
+    /* Card Back Styling */
+    .back-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .back-word-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0;
+      color: #ffffff;
+    }
+
+    .back-zh {
+      font-size: 18px;
+      font-weight: 800;
+      color: #7dd3fc;
+      margin: 4px 0 8px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .back-en {
+      font-size: 13.5px;
+      color: #f1f5f9;
+      line-height: 1.5;
+      margin: 0 0 12px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .glass-subpanel {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .glass-subpanel-prompt {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(45, 212, 191, 0.12));
+      border: 1px solid rgba(125, 211, 252, 0.3);
+      border-radius: 18px;
+      padding: 12px 14px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .subpanel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #5eead4;
+      letter-spacing: 0.04em;
+    }
+
+    .example-text {
+      font-size: 13.5px;
+      color: #ffffff;
+      line-height: 1.5;
+      margin: 0;
+      font-weight: 500;
+    }
+
+    .prompt-text {
+      font-size: 12.5px;
+      color: #f1f5f9;
+      line-height: 1.5;
+      margin: 4px 0 0;
+    }
+
+    /* Action Bar below Flashcard */
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1.15fr 0.75fr 1.15fr;
+      gap: 8px;
+    }
+
+    .action-btn {
+      min-height: 50px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .action-btn-review {
+      border-color: rgba(251, 113, 133, 0.42);
+      color: #fecdd3;
+    }
+
+    .action-btn-master {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.45), rgba(45, 212, 191, 0.42));
+      border-color: rgba(153, 246, 228, 0.65);
+      color: #ffffff;
+    }
+
+    /* ==================== QUIZ VIEW ==================== */
+    .quiz-panel {
+      border-radius: var(--radius-card);
+      padding: 18px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-mode-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-opt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-opt-btn {
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 16px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .quiz-opt-btn.correct {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.38), rgba(45, 212, 191, 0.28));
+      border-color: rgba(110, 231, 183, 0.85);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.35);
+    }
+
+    .quiz-opt-btn.wrong {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.35), rgba(251, 113, 133, 0.24));
+      border-color: rgba(253, 164, 175, 0.85);
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.32);
+    }
+
+    /* ==================== WORD BANK VIEW ==================== */
+    .bank-toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .glass-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 13.5px;
+      outline: none;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .glass-input::placeholder { color: #94a3b8; }
+    .glass-input:focus {
+      border-color: rgba(125, 211, 252, 0.7);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .bank-item {
+      border-radius: 22px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* ==================== BOTTOM FLOATING GLASS NAV ==================== */
+    .bottom-nav-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
+      padding: 8px 14px max(12px, var(--sab));
+      pointer-events: none;
+    }
+
+    .bottom-nav {
+      pointer-events: auto;
+      max-width: 440px;
+      margin: 0 auto;
+      border-radius: var(--radius-pill);
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .nav-item {
+      height: 52px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      background: transparent;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(255,255,255,0.22), rgba(56, 189, 248, 0.22));
+      border-color: rgba(255,255,255,0.35);
+      color: #ffffff;
+      box-shadow: inset 0 1px 1.5px rgba(255,255,255,0.5), 0 6px 16px rgba(0,0,0,0.25);
+    }
+
+    /* ==================== MODALS ==================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 7, 18, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      border-radius: 30px;
+      padding: 20px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    .glass-textarea, .glass-select {
+      width: 100%;
+      border-radius: 16px;
+      padding: 10px 14px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #ffffff;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    .glass-select option {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: calc(14px + var(--sat));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      width: 90%;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .toast-item {
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      color: #ffffff;
+      animation: toastIn 0.25s ease;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden SVG Refraction Filter Definition -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="liquid-refract" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.015 0.04" numOctaves="2" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Atmospheric Moving Orbs Backdrop -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="mesh-ribbon"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-wrap" class="toast-wrap"></div>
+
+  <!-- Top Header -->
+  <header class="top-header">
+    <div class="header-inner liquid-glass">
+      <div class="brand-group">
+        <div class="brand-logo">V+</div>
+        <div style="min-width:0;">
+          <h1 class="brand-title crisp-text">Active Vocab Lab</h1>
+          <p class="brand-sub">CEFR B2→C1 • 日常會話・理工・財經主動輸出</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-speed" class="liquid-pill hdr-btn" onclick="toggleSpeechRate()" title="切換語速">
+          <span>🔊</span><span id="speed-label">1.0x</span>
+        </button>
+        <button id="btn-stats" class="liquid-pill hdr-btn" onclick="openStatsModal()" title="學習進度與備份">
+          <span>🔥 <span id="hdr-streak">1</span>天</span>
+          <span style="opacity:0.45;">|</span>
+          <span style="color:#5eead4;"><span id="hdr-mastered">0</span>/<span id="hdr-total">0</span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Shell -->
+  <main class="app-shell">
+    <div id="storage-warning" class="storage-warning">
+      ⚠️ 瀏覽器目前限制本機儲存（無痕模式或內嵌限制），建議點擊右上角進度按鈕「匯出 JSON」備份紀錄。
+    </div>
+
+    <!-- Category Filter Strip -->
+    <div id="category-strip" class="cat-strip">
+      <button class="liquid-pill cat-chip active" data-cat="all" onclick="setCategory('all')">全部單字 (All)</button>
+      <button class="liquid-pill cat-chip" data-cat="favorites" onclick="setCategory('favorites')">⭐ 我的最愛 (<span id="fav-chip-count">0</span>)</button>
+      <button class="liquid-pill cat-chip" data-cat="daily" onclick="setCategory('daily')">日常會話進階</button>
+      <button class="liquid-pill cat-chip" data-cat="speaking" onclick="setCategory('speaking')">口說與寫作表達</button>
+      <button class="liquid-pill cat-chip" data-cat="academic" onclick="setCategory('academic')">理工與學術研究</button>
+      <button class="liquid-pill cat-chip" data-cat="finance" onclick="setCategory('finance')">財經與市場動態</button>
+    </div>
+
+    <!-- ==================== TAB 1: FLASHCARD VIEW ==================== -->
+    <section id="view-flashcard">
+      <div class="status-row">
+        <span id="fc-status-text">待精熟卡片：0 張 (目前第 1/1 張)</span>
+        <span style="opacity:0.8;">點擊翻面 • 左右滑動評分</span>
+      </div>
+
+      <div id="card-stage" class="card-stage">
+        <div id="swipe-left-badge" class="swipe-badge swipe-badge-left">↺ 再練一次</div>
+        <div id="swipe-right-badge" class="swipe-badge swipe-badge-right">✓ 已掌握</div>
+
+        <div id="card-inner" class="card-inner" onclick="flipCard()">
+          <!-- FRONT -->
+          <div id="card-front" class="card-face liquid-glass liquid-glass-card">
+            <div class="card-top-row">
+              <span id="fc-cat-badge" class="cat-tag">日常會話進階</span>
+              <button id="fc-front-star" class="liquid-pill star-btn" onclick="event.stopPropagation(); toggleCurrentFavorite();" aria-label="加入最愛">☆</button>
+            </div>
+
+            <div class="front-center">
+              <div class="word-meta">
+                <span id="fc-pos" class="pos-tag">adj.</span>
+                <span id="fc-ipa" class="ipa-text">/ˌoʊvərˈwelmd/</span>
+              </div>
+              <h2 id="fc-word" class="main-word crisp-text">overwhelmed</h2>
+              <button class="liquid-pill audio-circle-btn" onclick="event.stopPropagation(); speakCurrentWord();" aria-label="朗讀單字">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+              </button>
+            </div>
+
+            <div class="front-hint">輕觸卡片查看釋義與口說引導</div>
+          </div>
+
+          <!-- BACK -->
+          <div id="card-back" class="card-face card-back liquid-glass liquid-glass-card">
+            <div class="back-header">
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
+                  <h3 id="fc-back-word" class="back-word-title crisp-text">overwhelmed</h3>
+                  <span id="fc-back-ipa" class="ipa-text" style="font-size:12px;">/ˌoʊvərˈwelmd/</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button class="liquid-pill star-btn" style="width:36px;height:36px;font-size:16px;" onclick="event.stopPropagation(); speakCurrentWord();" aria-label="發音">🔊</button>
+                <button id="fc-back-star" class="liquid-pill star-btn" style="width:36px;height:36px;font-size:18px;" onclick="event.stopPropagation(); toggleCurrentFavorite();" aria-label="加入最愛">☆</button>
+              </div>
+            </div>
+
+            <div id="fc-zh" class="back-zh crisp-text">不知所措的；壓力過大的</div>
+            <p id="fc-en" class="back-en">Feeling buried or drowned beneath a huge mass of work or emotion.</p>
+
+            <div class="glass-subpanel">
+              <div class="subpanel-head">
+                <span>實戰例句 (EXAMPLE)</span>
+                <button class="liquid-pill" style="height:28px;padding:0 10px;font-size:11px;font-weight:700;color:#7dd3fc;" onclick="event.stopPropagation(); speakCurrentExample();">▶ 朗讀例句</button>
+              </div>
+              <p id="fc-example" class="example-text">I felt completely overwhelmed by the sheer volume of emails after vacation.</p>
+            </div>
+
+            <div class="glass-subpanel-prompt">
+              <div class="subpanel-head" style="color:#7dd3fc;margin-bottom:2px;">
+                <span>🎙️ 主動口說造句引導</span>
+              </div>
+              <p id="fc-prompt" class="prompt-text">試著大聲說出："Whenever I feel overwhelmed at work, I usually..."</p>
+            </div>
+
+            <button id="btn-fetch-dict" class="liquid-pill hidden" style="margin-top:10px;height:40px;font-size:12px;font-weight:700;color:#7dd3fc;width:100%;" onclick="event.stopPropagation(); fetchCloudDictionary();">
+              ☁️ 從雲端辭典自動補齊例句與音標
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thumb-Friendly Action Bar -->
+      <div class="action-bar">
+        <button class="liquid-pill action-btn action-btn-review" onclick="rateCurrentCard('review')">← 再練一次</button>
+        <button class="liquid-pill action-btn" onclick="flipCard()">翻面</button>
+        <button class="liquid-pill action-btn action-btn-master" onclick="rateCurrentCard('mastered')">已掌握 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ACTIVE QUIZ VIEW ==================== -->
+    <section id="view-quiz" class="hidden">
+      <div class="quiz-panel liquid-glass">
+        <div class="quiz-mode-row">
+          <div style="display:flex;gap:6px;">
+            <button id="qmode-cloze" class="liquid-pill active" style="height:34px;padding:0 12px;font-size:12px;font-weight:700;" onclick="setQuizMode('cloze')">情境克漏字</button>
+            <button id="qmode-def" class="liquid-pill" style="height:34px;padding:0 12px;font-size:12px;font-weight:700;" onclick="setQuizMode('definition')">釋義選字</button>
+          </div>
+          <div style="font-size:12px;font-weight:700;color:#5eead4;">
+            正確率：<span id="quiz-accuracy">0%</span> (<span id="quiz-score-ratio">0/0</span>)
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <span id="quiz-tag" class="cat-tag">情境克漏字</span>
+          <button class="liquid-pill" style="height:32px;padding:0 12px;font-size:12px;font-weight:700;color:#7dd3fc;" onclick="speakQuizQuestion()">🔊 朗讀題目</button>
+        </div>
+
+        <p id="quiz-question" class="crisp-text" style="font-size:16.5px;font-weight:700;line-height:1.55;margin:0 0 8px;">載入題目中...</p>
+        <p id="quiz-hint" style="font-size:12.5px;color:#cbd5e1;margin:0;">中文提示</p>
+      </div>
+
+      <div id="quiz-options" class="quiz-opt-list"></div>
+
+      <div id="quiz-feedback" class="quiz-panel liquid-glass hidden">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px;">
+          <div>
+            <div id="qf-title" style="font-size:15px;font-weight:800;margin-bottom:4px;">✓ 答對了！</div>
+            <div id="qf-desc" style="font-size:13px;color:#e2e8f0;line-height:1.5;"></div>
+          </div>
+          <button id="qf-star" class="liquid-pill star-btn" style="flex-shrink:0;" onclick="toggleQuizFavorite()" aria-label="收藏單字">☆</button>
+        </div>
+        <button class="liquid-pill action-btn-master" style="width:100%;height:46px;font-size:14px;font-weight:800;" onclick="nextQuizQuestion()">下一題 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: WORD BANK VIEW ==================== -->
+    <section id="view-wordbank" class="hidden">
+      <div class="bank-toolbar">
+        <input id="bank-search" type="text" class="glass-input" placeholder="搜尋單字、中文釋義或例句..." oninput="onBankSearchInput()" />
+        <button class="liquid-pill action-btn-master" style="height:44px;padding:0 16px;font-size:12.5px;font-weight:800;flex-shrink:0;" onclick="openImportModal()">+ 新增 / 匯入</button>
+      </div>
+
+      <div class="status-row" style="padding-bottom:10px;">
+        <span id="bank-summary">顯示 0 / 0 個單字</span>
+        <span style="color:#7dd3fc;font-weight:600;">支援 5,000+ 單字分頁載入</span>
+      </div>
+
+      <div id="bank-list"></div>
+
+      <button id="btn-load-more" class="liquid-pill hidden" style="width:100%;height:46px;font-size:13px;font-weight:700;margin-top:6px;color:#7dd3fc;" onclick="loadMoreBankWords()">
+        載入更多單字
+      </button>
+    </section>
+  </main>
+
+  <!-- Floating Liquid Glass Bottom Navigation -->
+  <nav class="bottom-nav-wrap">
+    <div class="bottom-nav liquid-glass">
+      <button id="nav-flashcard" class="nav-item active" onclick="switchTab('flashcard')">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        <span>翻卡記憶</span>
+      </button>
+      <button id="nav-quiz" class="nav-item" onclick="switchTab('quiz')">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+        <span>主動測驗</span>
+      </button>
+      <button id="nav-wordbank" class="nav-item" onclick="switchTab('wordbank')">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <span>單字庫</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL 1: ADD / BATCH IMPORT (5,000-WORD ENGINE) ==================== -->
+  <div id="modal-import" class="modal-overlay" onclick="if(event.target===this) closeModal('modal-import')">
+    <div class="modal-card liquid-glass">
+      <div class="modal-header">
+        <h3 style="margin:0;font-size:17px;font-weight:800;">新增 / 批次匯入單字</h3>
+        <button class="liquid-pill" style="width:36px;height:36px;" onclick="closeModal('modal-import')">✕</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+        <button id="itab-single" class="liquid-pill active" style="height:38px;font-size:12.5px;font-weight:700;" onclick="switchImportTab('single')">單筆新增</button>
+        <button id="itab-batch" class="liquid-pill" style="height:38px;font-size:12.5px;font-weight:700;" onclick="switchImportTab('batch')">批次匯入 (支援 5000 單)</button>
+      </div>
+
+      <!-- Single Add Form -->
+      <form id="panel-single" onsubmit="handleSingleAdd(event)">
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
+          <div class="form-group">
+            <label class="form-label">英文單字 *</label>
+            <input id="in-word" class="glass-input" style="border-radius:14px;" required placeholder="e.g. resilient" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">詞性</label>
+            <select id="in-pos" class="glass-select">
+              <option value="n.">n.</option>
+              <option value="v.">v.</option>
+              <option value="adj.">adj.</option>
+              <option value="adv.">adv.</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">分類</label>
+          <select id="in-cat" class="glass-select">
+            <option value="daily">日常會話進階</option>
+            <option value="speaking">口說與寫作表達</option>
+            <option value="academic">理工與學術研究</option>
+            <option value="finance">財經與市場動態</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">繁體中文釋義 *</label>
+          <input id="in-zh" class="glass-input" style="border-radius:14px;" required placeholder="有韌性的；能迅速恢復的" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">英文定義 (選填)</label>
+          <input id="in-en" class="glass-input" style="border-radius:14px;" placeholder="Able to withstand or recover quickly..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label">實戰例句 (選填，留空可於翻卡時雲端自動補齊)</label>
+          <textarea id="in-ex" class="glass-textarea" rows="2" placeholder="She remained resilient despite the setbacks."></textarea>
+        </div>
+        <button type="submit" class="liquid-pill action-btn-master" style="width:100%;height:46px;font-size:14px;font-weight:800;margin-top:4px;">儲存至單字庫</button>
+      </form>
+
+      <!-- Batch Import Panel -->
+      <div id="panel-batch" class="hidden">
+        <div class="glass-subpanel" style="margin-bottom:12px;">
+          <div style="font-size:12px;color:#e2e8f0;line-height:1.5;">
+            支援上傳 <strong>.csv / .json / .txt</strong> 檔案或直接貼上清單（每行一個單字，或使用 <code style="color:#7dd3fc;">word,zh,en,example</code> 格式），可一次匯入 5,000+ 單字。
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <label class="liquid-pill" style="height:34px;padding:0 12px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px;color:#7dd3fc;">
+              📂 選擇檔案
+              <input id="batch-file-input" type="file" accept=".csv,.json,.txt" class="hidden" onchange="handleBatchFileUpload(event)" />
+            </label>
+            <button type="button" class="liquid-pill" style="height:34px;padding:0 12px;font-size:12px;font-weight:700;" onclick="downloadSampleCsv()">⬇ 下載範例 CSV</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">匯入目標分類</label>
+          <select id="batch-cat" class="glass-select">
+            <option value="daily">日常會話進階</option>
+            <option value="speaking">口說與寫作表達</option>
+            <option value="academic">理工與學術研究</option>
+            <option value="finance">財經與市場動態</option>
+          </select>
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:#5eead4;margin-bottom:10px;cursor:pointer;">
+          <input id="chk-filter-basic" type="checkbox" checked style="width:16px;height:16px;accent-color:#2dd4bf;" />
+          <span>自動過濾國中基礎 1200 單字（避免基礎字混入）</span>
+        </label>
+
+        <div class="form-group">
+          <textarea id="batch-textarea" class="glass-textarea" rows="5" placeholder="貼上單字清單，例如：&#10;resilient,有韌性的,Able to recover quickly,She is resilient.&#10;spontaneous&#10;compromise"></textarea>
+        </div>
+
+        <div id="batch-stats" class="hidden" style="font-size:12px;color:#bae6fd;margin-bottom:10px;padding:8px 12px;border-radius:12px;background:rgba(56,189,248,0.14);"></div>
+
+        <button type="button" class="liquid-pill action-btn-master" style="width:100%;height:46px;font-size:14px;font-weight:800;" onclick="executeBatchImport()">開始批次匯入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: PROGRESS, STATS & BACKUP ==================== -->
+  <div id="modal-stats" class="modal-overlay" onclick="if(event.target===this) closeModal('modal-stats')">
+    <div class="modal-card liquid-glass">
+      <div class="modal-header">
+        <h3 style="margin:0;font-size:17px;font-weight:800;">學習進度與備份管理</h3>
+        <button class="liquid-pill" style="width:36px;height:36px;" onclick="closeModal('modal-stats')">✕</button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="glass-subpanel" style="text-align:center;margin-bottom:12px;">
+        <div style="font-size:12px;color:#cbd5e1;margin-bottom:6px;">整體單字精熟度</div>
+        <div id="stat-pct" style="font-size:32px;font-weight:800;color:#5eead4;margin-bottom:8px;">0%</div>
+        <div style="height:10px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;">
+          <div id="stat-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#2dd4bf);transition:width 0.4s ease;"></div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;text-align:center;">
+        <div class="glass-subpanel" style="margin:0;padding:10px 6px;">
+          <div style="font-size:11px;color:#94a3b8;">連續學習</div>
+          <div style="font-size:18px;font-weight:800;color:#fbbf24;margin-top:2px;">🔥 <span id="stat-streak">1</span>天</div>
+        </div>
+        <div class="glass-subpanel" style="margin:0;padding:10px 6px;">
+          <div style="font-size:11px;color:#94a3b8;">我的最愛</div>
+          <div style="font-size:18px;font-weight:800;color:#fde047;margin-top:2px;">⭐ <span id="stat-favs">0</span></div>
+        </div>
+        <div class="glass-subpanel" style="margin:0;padding:10px 6px;">
+          <div style="font-size:11px;color:#94a3b8;">測驗準確率</div>
+          <div style="font-size:18px;font-weight:800;color:#7dd3fc;margin-top:2px;"><span id="stat-quiz-acc">0%</span></div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="liquid-pill action-btn-master" style="height:44px;font-size:13px;font-weight:700;" onclick="exportProgressJson()">⬇ 匯出學習進度 (.json)</button>
+        <label class="liquid-pill" style="height:44px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;">
+          ⬆ 匯入還原進度 (.json)
+          <input type="file" accept=".json" class="hidden" onchange="importProgressJson(event)" />
+        </label>
+        <button class="liquid-pill action-btn-review" style="height:44px;font-size:13px;font-weight:700;margin-top:4px;" onclick="openResetConfirm()">重設學習進度</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: RESET CONFIRM ==================== -->
+  <div id="modal-reset" class="modal-overlay" onclick="if(event.target===this) closeModal('modal-reset')">
+    <div class="modal-card liquid-glass" style="max-width:340px;text-align:center;">
+      <div style="font-size:32px;margin-bottom:8px;">⚠️</div>
+      <h3 style="margin:0 0 6px;font-size:17px;font-weight:800;">確定要重設學習進度嗎？</h3>
+      <p style="font-size:12.5px;color:#cbd5e1;margin:0 0 16px;line-height:1.5;">
+        這將清除已掌握、待複習與測驗統計（你收藏的「我的最愛」與「自訂／匯入單字」將會保留）。
+      </p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="liquid-pill" style="height:44px;font-weight:700;" onclick="closeModal('modal-reset')">取消</button>
+        <button class="liquid-pill action-btn-review" style="height:44px;font-weight:800;background:rgba(244,63,94,0.38);" onclick="confirmResetProgress()">確認重設</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 1. BASIC 1200 FILTER SET (A1 / JUNIOR HIGH) ====================
+    const BASIC_1200_WORDS = new Set([
+      "a","an","the","about","above","across","act","add","after","again","against","age","ago","air","all","almost","alone","along","already","also","always","am","among","and","angry","animal","another","answer","any","apple","are","area","arm","around","arrive","art","as","ask","at","aunt","autumn","away",
+      "baby","back","bad","bag","ball","banana","bank","base","basketball","bath","be","beach","bear","beautiful","because","become","bed","bedroom","bee","beef","before","begin","behind","believe","bell","below","beside","best","better","between","bicycle","big","bike","bird","birthday","bit","black","blackboard","blind","block","blood","blow","blue","board","boat","body","book","born","borrow","boss","both","bottle","bottom","bowl","box","boy","bread","break","breakfast","bridge","bright","bring","brother","brown","brush","build","bus","busy","but","butter","buy","by",
+      "cake","call","camera","camp","can","candy","cap","car","card","care","careful","carry","case","cat","catch","center","chair","chalk","chance","change","cheap","check","cheese","chicken","child","children","chocolate","choose","church","circle","city","class","classmate","classroom","clean","clear","clerk","climb","clock","close","clothes","cloud","cloudy","club","coat","coffee","coin","cold","collect","color","comb","come","comfortable","common","company","computer","cook","cookie","cool","copy","corner","correct","cost","couch","count","country","course","cousin","cover","cow","crazy","cross","cry","cup","cut",
+      "dad","dance","danger","dangerous","dark","date","daughter","day","dead","dear","death","decide","deep","deer","delicious","desk","dictionary","die","different","difficult","dig","dinner","dirty","dish","do","doctor","dog","doll","dollar","door","dot","double","down","dozen","draw","drawer","dream","dress","drink","drive","driver","drop","drug","drum","dry","duck","during",
+      "each","ear","early","earth","east","easy","eat","egg","eight","either","elephant","eleven","else","email","empty","end","enemy","energy","engine","engineer","english","enjoy","enough","enter","envelope","eraser","error","even","evening","ever","every","everyone","everything","example","excellent","except","excited","exciting","excuse","exercise","expensive","experience","explain","eye",
+      "face","fact","factory","fail","fall","family","famous","fan","far","farm","farmer","fast","fat","father","favorite","fear","feed","feel","festival","fever","few","field","fifteen","fifth","fifty","fight","fill","film","final","find","fine","finger","finish","fire","first","fish","five","fix","flag","flat","floor","flower","fly","follow","food","fool","foot","football","for","foreign","forest","forget","fork","form","forty","four","fourteen","fox","free","fresh","friday","fridge","friend","friendly","frog","from","front","fruit","full","fun","funny","future",
+      "game","garden","gas","gate","gay","general","gentle","get","ghost","giant","gift","girl","give","glad","glass","glasses","glove","go","goat","god","gold","good","goodbye","goose","grade","gram","granddaughter","grandfather","grandma","grandmother","grandpa","grandson","grape","grass","gray","great","green","greet","ground","group","grow","guard","guess","guest","guide","guitar","gun","guy","gym",
+      "habit","hair","half","hall","ham","hamburger","hammer","hand","handsome","hang","happen","happy","hard","hat","hate","have","he","head","headache","health","healthy","hear","heart","heat","heavy","height","hello","help","helpful","hen","her","here","hero","hers","herself","hi","hide","high","hill","him","himself","hippo","his","history","hit","hobby","hold","hole","holiday","home","homework","honest","honey","hope","horse","hospital","hot","hotel","hour","house","how","however","hug","huge","human","hundred","hungry","hunt","hurry","hurt","husband",
+      "i","ice","idea","if","ill","important","in","inch","include","income","increase","indeed","indoor","information","ink","insect","inside","instead","interest","interesting","internet","interview","into","introduce","invent","invite","iron","is","island","it","item","its","itself",
+      "jacket","jam","january","jar","jeans","jeep","job","jog","join","joke","joy","judge","juice","july","jump","june","junior","just",
+      "kangaroo","keep","key","kick","kid","kill","kilo","kilogram","kilometer","kind","king","kiss","kitchen","kite","knee","knife","knock","know","knowledge","koala",
+      "lab","lady","lake","lamp","land","language","lantern","large","last","late","later","laugh","law","lawyer","lay","lazy","lead","leader","leaf","learn","least","leave","left","leg","lemon","lend","length","less","lesson","let","letter","level","library","lick","lid","lie","life","lift","light","like","likely","line","lion","lip","list","listen","little","live","living","lizard","load","loaf","local","lock","lonely","long","look","loop","loose","lose","loss","lost","lot","loud","love","lovely","low","luck","lucky","lunch",
+      "machine","mad","magazine","magic","mail","main","major","make","male","mall","man","manager","mango","many","map","march","mark","market","marry","mask","mass","master","mat","match","math","matter","may","maybe","me","meal","mean","meaning","meat","medicine","medium","meet","meeting","melon","member","memory","men","menu","merry","message","metal","meter","method","middle","might","mile","milk","million","mind","mine","minute","mirror","miss","mistake","mix","mobile","model","modern","mom","moment","monday","money","monkey","month","moon","mop","more","morning","most","mother","motorcycle","mountain","mouse","mouth","move","movie","much","mud","mug","museum","music","musician","must","my","myself",
+      "nail","name","narrow","nation","national","native","natural","nature","near","nearly","neat","necessary","neck","necklace","need","needle","neighbor","neither","nephew","nervous","nest","net","never","new","news","newspaper","next","nice","niece","night","nine","nineteen","ninety","no","nobody","nod","noise","noisy","none","noodle","noon","nor","north","nose","not","note","notebook","nothing","notice","novel","november","now","number","nurse","nut",
+      "object","ocean","october","of","off","offer","office","officer","often","oil","ok","okay","old","on","once","one","onion","online","only","open","opera","opinion","opposite","or","orange","order","ordinary","other","ought","our","ours","ourselves","out","outside","oven","over","own","owner","ox",
+      "pack","package","page","pain","paint","painter","pair","pajamas","palace","pale","pan","panda","pants","papaya","paper","parent","park","part","partner","party","pass","passenger","past","pasta","paste","pat","path","patient","pattern","pause","pay","pea","peace","peach","peanut","pear","pen","pencil","penguin","people","pepper","per","percent","perfect","perform","perhaps","period","person","personal","pet","phone","photo","piano","pick","picnic","picture","pie","piece","pig","pigeon","pile","pill","pillow","pilot","pin","pineapple","pink","pipe","pizza","place","plain","plan","plane","planet","plant","plastic","plate","play","player","playground","pleasant","please","pleasure","plenty","plus","pocket","poem","point","poison","police","policeman","polite","pollute","pond","pool","poor","pop","popcorn","popular","pork","port","possible","post","postcard","poster","pot","potato","pound","pour","powder","power","practice","praise","pray","prepare","present","president","press","pretty","prevent","price","pride","priest","primary","prince","princess","principal","print","prison","private","prize","probably","problem","produce","product","professor","program","progress","project","promise","pronounce","proper","protect","proud","prove","provide","public","pull","pumpkin","punish","pupil","puppy","purple","purpose","purse","push","put","puzzle",
+      "quarter","queen","question","quick","quickly","quiet","quietly","quit","quite","quiz",
+      "rabbit","race","radio","radish","rail","railway","rain","rainbow","raincoat","rainy","raise","ram","range","rapid","rare","rat","rate","rather","raw","ray","reach","read","reader","ready","real","realize","really","reason","receive","recent","record","recover","red","reduce","refrigerator","refuse","regard","region","regular","reject","relate","relative","relax","release","remain","remember","remind","remote","remove","rent","repair","repeat","replace","reply","report","reporter","represent","republic","request","require","rescue","research","reserve","resist","respect","respond","rest","restaurant","result","return","review","reward","rice","rich","rid","riddle","ride","right","ring","ripe","rise","risk","river","road","roast","rob","robot","rock","rocket","role","roll","roof","room","rooster","root","rope","rose","rot","rough","round","route","row","royal","rub","rubber","rubbish","rude","rug","rule","ruler","run","runner","rush",
+      "sad","safe","safety","sail","sailor","salad","sale","salesman","salt","salty","same","sample","sand","sandwich","satisfy","saturday","sauce","sausage","save","saw","say","scale","scare","scared","scarf","scene","schedule","school","science","scientist","scissors","scold","scooter","score","scratch","scream","screen","screw","sea","seafood","seal","search","season","seat","second","secret","secretary","section","see","seed","seek","seem","seesaw","seize","seldom","select","self","selfish","sell","semester","send","senior","sense","sentence","separate","september","serious","servant","serve","service","session","set","settle","seven","seventeen","seventy","several","severe","sew","sex","shade","shadow","shake","shall","shallow","shame","shampoo","shape","share","shark","sharp","shave","she","sheep","sheet","shelf","shell","shelter","shine","ship","shirt","shock","shoe","shoot","shop","shopkeeper","shopping","shore","short","shorts","shot","should","shoulder","shout","show","shower","shrimp","shrink","shut","shy","sick","side","sidewalk","sigh","sight","sign","signal","silence","silent","silk","silly","silver","similar","simple","since","sincere","sing","singer","single","sink","sir","sister","sit","site","situation","six","sixteen","sixty","size","skate","ski","skill","skin","skinny","skip","skirt","sky","slave","sleep","sleepy","sleeve","slice","slide","slim","slip","slipper","slope","slow","slowly","small","smart","smell","smile","smoke","smooth","snack","snail","snake","snap","sneaker","sneeze","sniff","snow","snowman","snowy","so","soak","soap","soccer","social","society","sock","soda","sofa","soft","soil","soldier","solid","solve","some","somebody","someone","something","sometimes","somewhat","somewhere","son","song","soon","sore","sorry","sort","soul","sound","soup","sour","source","south","southern","space","spade","spaghetti","spare","spark","speak","speaker","special","speech","speed","spell","spend","spice","spicy","spider","spill","spin","spinach","spirit","spit","splendid","split","spoil","sponge","sponsor","spoon","sport","spot","spouse","spray","spread","spring","spy","square","squeeze","squirrel","stable","stack","stadium","staff","stage","stain","stair","stale","stamp","stand","standard","star","stare","start","starve","state","station","statue","status","stay","steak","steal","steam","steel","steep","steer","stem","step","stereo","stick","sticky","stiff","still","sting","stink","stir","stock","stocking","stomach","stomachache","stone","stool","stop","store","stork","storm","stormy","story","stove","straight","strain","strange","stranger","strap","straw","strawberry","stray","stream","street","strength","stress","stretch","strict","strike","string","strip","stripe","stroke","strong","structure","struggle","stubborn","student","studio","study","stuff","stumble","stupid","style","subject","submit","subscribe","substance","subtract","suburb","subway","succeed","success","successful","such","suck","sudden","suddenly","suffer","sufficient","sugar","suggest","suit","suitable","suitcase","suite","sum","summary","summer","summit","sun","sunday","sunglasses","sunlight","sunny","sunrise","sunset","sunshine","super","supermarket","supper","supply","support","suppose","supreme","sure","surface","surf","surgeon","surgery","surname","surprise","surprised","surprising","surround","survey","survive","suspect","suspend","swallow","swan","swap","swarm","sway","swear","sweat","sweater","sweep","sweet","swell","swift","swim","swimmer","swing","switch","sword","symbol","sympathy","symptom","system",
+      "table","tablet","tag","tail","tailor","take","tale","talent","talk","tall","tame","tan","tank","tap","tape","target","task","taste","tasty","tattoo","tax","taxi","tea","teach","teacher","team","teapot","tear","tease","technical","technique","technology","teenager","teeth","telephone","telescope","television","tell","temper","temperature","temple","temporary","tempt","ten","tend","tender","tennis","tense","tent","term","terrible","terrific","territory","terror","test","text","textbook","than","thank","thankful","thanks","that","theater","their","theirs","them","theme","themselves","then","theory","therapy","there","therefore","these","they","thick","thief","thigh","thin","thing","think","third","thirst","thirsty","thirteen","thirty","this","thorn","thorough","those","though","thought","thousand","thread","threat","threaten","three","thrill","throat","throne","through","throughout","throw","thumb","thunder","thursday","thus","tick","ticket","tickle","tide","tidy","tie","tiger","tight","tile","till","tilt","timber","time","timetable","timid","tin","tiny","tip","tiptoe","tire","tired","tiresome","tissue","title","to","toad","toast","tobacco","today","toddler","toe","tofu","together","toilet","token","tolerate","toll","tomato","tomb","tomorrow","ton","tone","tongue","tonight","too","tool","tooth","toothache","toothbrush","toothpaste","top","topic","torch","tornado","tortoise","toss","total","touch","tough","tour","tourism","tourist","tournament","tow","toward","towel","tower","town","toy","trace","track","tractor","trade","tradition","traditional","traffic","tragedy","trail","train","trainer","training","trait","traitor","tramp","transfer","transform","translate","translation","transmit","transparent","transport","trap","trash","travel","traveler","tray","tread","treasure","treat","treatment","treaty","tree","tremble","tremendous","trend","trial","triangle","tribe","trick","tricky","tricycle","trigger","trim","trip","triple","triumph","trolley","troop","trophy","tropical","trouble","troublesome","trousers","trout","truck","true","truly","trumpet","trunk","trust","truth","try","tub","tube","tuck","tuesday","tug","tulip","tumble","tummy","tumor","tuna","tune","tunnel","turban","turkey","turn","turnip","turtle","tutor","tuxedo","tv","twelve","twenty","twice","twig","twilight","twin","twinkle","twirl","twist","two","type","typewriter","typhoon","typical","tyrant",
+      "ugly","ultimate","umbrella","umpire","unable","unaware","unbelievable","uncle","uncomfortable","unconscious","under","undergo","underground","underline","underneath","understand","understanding","undertake","underwear","undo","undoubtedly","uneasy","unemployed","unemployment","unexpected","unfair","unfortunate","unfortunately","unhappy","uniform","unify","union","unique","unit","unite","united","unity","universal","universe","university","unkind","unknown","unless","unlike","unlikely","unlimited","unload","unlock","unlucky","unnecessary","unpleasant","unpopular","unreasonable","unrest","unsafe","unselfish","unusual","unwilling","up","update","upgrade","uphill","uphold","upon","upper","upright","upset","upside","upstairs","upstream","upward","urban","urge","urgent","us","usage","use","used","useful","useless","user","usual","usually","utensil","utility","utilize","utmost","utter",
+      "vacant","vacation","vaccinate","vaccine","vacuum","vague","vain","valentine","valid","valley","valuable","value","valve","van","vanilla","vanish","vanity","vapor","variable","variation","variety","various","varnish","vary","vase","vast","veal","vegetable","vegetarian","vehicle","veil","vein","velvet","vendor","vengeance","venom","vent","ventilate","venture","venue","verb","verbal","verdict","verge","verify","versatile","verse","version","versus","vertical","very","vessel","vest","vet","veteran","veterinarian","veto","via","viable","vibrate","vibration","vice","vicinity","vicious","victim","victor","victory","video","view","viewer","viewpoint","vigor","vigorous","vile","villa","village","villager","villain","vine","vinegar","vineyard","vintage","violate","violation","violence","violent","violet","violin","violinist","viper","viral","virgin","virtual","virtue","virus","visa","viscous","visible","vision","visit","visitor","visual","visualize","vital","vitamin","vivid","vocabulary","vocal","vocation","vodka","vogue","voice","void","volcano","volleyball","volt","voltage","volume","voluntary","volunteer","vomit","vote","voter","voucher","vow","vowel","voyage","vulgar","vulnerable","vulture",
+      "wad","waddle","wade","wafer","waffle","wag","wage","wagon","wail","waist","wait","waiter","waitress","waive","wake","walk","walker","wall","wallet","wallpaper","walnut","walrus","waltz","wand","wander","wane","want","war","ward","wardrobe","ware","warehouse","warfare","warm","warmth","warn","warning","warp","warrant","warranty","warrior","wart","wary","wash","washer","wasp","waste","wasteful","watch","watchful","water","waterfall","watermelon","waterproof","watt","wave","waver","wax","way","we","weak","weaken","weakness","wealth","wealthy","weapon","wear","weary","weather","weave","web","website","wed","wedding","wedge","wednesday","weed","week","weekday","weekend","weekly","weep","weigh","weight","weird","welcome","weld","welfare","well","west","western","wet","whale","wharf","what","whatever","wheat","wheel","wheelchair","when","whenever","where","whereas","whereby","wherever","whether","which","whichever","whiff","while","whim","whimper","whine","whip","whirl","whirlpool","whirlwind","whisk","whisker","whiskey","whisper","whistle","white","whiten","who","whoever","whole","wholesale","wholesome","wholly","whom","whoop","whose","why","wick","wicked","wicket","wide","widen","widespread","widow","widower","width","wield","wife","wig","wiggle","wild","wilderness","wildlife","will","willing","willow","wilt","wily","wimp","win","wince","winch","wind","windmill","window","windshield","windy","wine","wing","wink","winner","winter","wipe","wire","wireless","wisdom","wise","wish","wisp","wistful","wit","witch","with","withdraw","withdrawal","wither","withhold","within","without","withstand","witness","witty","wizard","wobble","woe","wok","wolf","woman","womb","wonder","wonderful","wont","woo","wood","wooden","woodpecker","woods","woody","woof","wool","woolen","word","wording","work","worker","workforce","workload","workout","workplace","workshop","world","worldwide","worm","worn","worry","worse","worsen","worship","worst","worth","worthless","worthwhile","worthy","would","wound","wow","wrangle","wrap","wrapper","wrath","wreath","wreck","wreckage","wren","wrench","wrest","wrestle","wrestler","wretch","wretched","wriggle","wring","wrinkle","wrist","wristwatch","write","writer","writhe","writing","written","wrong","wrongdoing","wrongful","wry",
+      "x-ray","xylophone","yacht","yak","yam","yank","yap","yard","yarn","yawn","yeah","year","yearly","yearn","yeast","yell","yellow","yelp","yen","yep","yes","yesterday","yet","yew","yield","yoga","yogurt","yoke","yolk","yonder","you","young","youngster","your","yours","yourself","youth","youthful","yowl","yuck","yummy","yup",
+      "zany","zap","zeal","zealot","zealous","zebra","zenith","zephyr","zero","zest","zigzag","zilch","zinc","zing","zip","zipper","zircon","zodiac","zombie","zone","zoo","zoology","zoom","zucchini"
+    ]);
+
+    // ==================== 2. CURATED B1-C1 VOCABULARY (138 WORDS) ====================
+    // Compact tuple format: [id, cat, word, pos, ipa, zh, en, example, prompt]
+    const RAW_CURATED = [
+      // === DAILY CONVERSATION ADVANCED (100 words, B1-C1, strictly no basic 1200) ===
+      ["d1","daily","overwhelmed","adj.","/ˌoʊvərˈwelmd/","不知所措的；壓力過大的","Feeling buried or drowned beneath a huge mass of work or emotion.","I felt completely overwhelmed by the sheer volume of emails after vacation.","試著說：\"Whenever I feel overwhelmed, I usually...\""],
+      ["d2","daily","procrastinate","v.","/proʊˈkræstɪneɪt/","拖延；耽擱","To delay or postpone action; put off doing something.","I tend to procrastinate when a task feels too vague or intimidating.","造句練習：\"I try not to procrastinate on...\""],
+      ["d3","daily","spontaneous","adj.","/spɑːnˈteɪniəs/","自發的；即興的","Performed or occurring as a result of a sudden inner impulse without planning.","We took a spontaneous road trip to Kenting over the long weekend.","口說引導：\"The most spontaneous thing I've ever done is...\""],
+      ["d4","daily","compromise","n./v.","/ˈkɑːmprəmaɪz/","妥協；折衷方案","An agreement or settlement of a dispute reached by each side making concessions.","Healthy relationships require both sides to compromise occasionally.","試著說：\"We had to reach a compromise on...\""],
+      ["d5","daily","considerate","adj.","/kənˈsɪdərət/","體貼的；為他人著想的","Careful not to cause inconvenience or hurt to others.","It was really considerate of him to bring everyone coffee this morning.","口說練習：\"I appreciate considerate coworkers who...\""],
+      ["d6","daily","awkward","adj.","/ˈɔːkwərd/","尷尬的；笨拙的","Causing difficulty; hard to deal with or socially uncomfortable.","There was an awkward silence after he accidentally spoiled the movie ending.","造句練習：\"It gets really awkward when...\""],
+      ["d7","daily","genuine","adj.","/ˈdʒenjuɪn/","真誠的；真正的","Truly what something is said to be; authentic and sincere.","She showed genuine interest in hearing about my research project.","試著說：\"You can always tell when someone is being genuine...\""],
+      ["d8","daily","reliable","adj.","/rɪˈlaɪəbl/","可靠的；值得信賴的","Consistently good in quality or performance; able to be trusted.","Having a reliable teammate makes tight deadlines much less stressful.","口說練習：\"He is the most reliable person when it comes to...\""],
+      ["d9","daily","commute","v./n.","/kəˈmjuːt/","通勤；上下班路程","To travel some distance between one's home and place of work regularly.","I usually listen to English podcasts during my daily 40-minute commute.","試著說：\"My daily commute takes about...\""],
+      ["d10","daily","flexible","adj.","/ˈfleksəbl/","有彈性的；靈活的","Capable of bending easily without breaking; able to adapt to change.","Our team offers flexible working hours as long as we meet our milestones.","口說引導：\"I prefer a flexible schedule because...\""],
+      ["d11","daily","hectic","adj.","/ˈhektɪk/","忙亂的；緊張忙碌的","Full of incessant or frantic activity.","This week has been super hectic with back-to-back meetings and exams.","試著說：\"After a hectic week, I like to...\""],
+      ["d12","daily","nostalgic","adj.","/nɑːˈstældʒɪk/","懷舊的；令人懷念的","Characterized by or exhibiting feelings of longing for the past.","Hearing that old song immediately made me feel nostalgic about college.","口說練習：\"This place makes me feel nostalgic because...\""],
+      ["d13","daily","reluctant","adj.","/rɪˈlʌktənt/","不情願的；勉強的","Unwilling and hesitant; disinclined.","He was reluctant to admit that his initial assumption was wrong.","造句練習：\"At first, I was reluctant to try...\""],
+      ["d14","daily","skeptical","adj.","/ˈskeptɪkl/","持懷疑態度的","Not easily convinced; having doubts or reservations.","I'm a bit skeptical about whether that shortcut will actually save time.","試著說：\"I'm skeptical about claims that...\""],
+      ["d15","daily","straightforward","adj.","/ˌstreɪtˈfɔːrwərd/","直截了當的；簡單明瞭的","Uncomplicated and easy to do or understand; honest and frank.","The installation instructions were surprisingly straightforward to follow.","口說引導：\"I prefer a straightforward explanation of...\""],
+      ["d16","daily","tempting","adj.","/ˈtemptɪŋ/","誘人的；吸引人的","Appealing to or attracting someone, even if wrong or unwise.","It's really tempting to stay in bed on a rainy Sunday morning.","試著說：\"That offer sounds very tempting, but...\""],
+      ["d17","daily","worthwhile","adj.","/ˌwɜːrθˈwaɪl/","值得的；有價值的","Worth the time, money, or effort spent; of value or importance.","Learning to cook healthy meals at home is definitely a worthwhile habit.","口說練習：\"Investing time in English is worthwhile because...\""],
+      ["d18","daily","exhausted","adj.","/ɪɡˈzɔːstɪd/","精疲力竭的","Drained of one's physical or mental resources; very tired.","I was completely exhausted after hiking for six hours straight.","試著說：\"I'm usually exhausted by Friday evening...\""],
+      ["d19","daily","appreciate","v.","/əˈpriːʃieɪt/","感激；欣賞；理解","To recognize the full worth of; be grateful for something.","I really appreciate you taking the time to review my draft.","日常必用：\"I really appreciate your help with...\""],
+      ["d20","daily","clarify","v.","/ˈklærəfaɪ/","澄清；說明清楚","To make a statement or situation less confused and more comprehensible.","Could you clarify what you mean by the second requirement?","會議必用：\"Just to clarify, are we aiming to...\""],
+      ["d21","daily","negotiate","v.","/nɪˈɡoʊʃieɪt/","協商；談判","To obtain or bring about by discussion to reach an agreement.","We managed to negotiate a better rent before renewing the lease.","試著說：\"It's an important skill to negotiate...\""],
+      ["d22","daily","prioritize","v.","/praɪˈɔːrətaɪz/","排定優先順序","To designate or treat something as more important than other things.","You need to prioritize sleep if you want to stay sharp during the day.","口說練習：\"When I'm busy, I prioritize...\""],
+      ["d23","daily","reschedule","v.","/ˌriːˈskedʒuːl/","重新安排時間；改期","To change the time of a planned event.","Something urgent came up—could we reschedule our dinner to Thursday?","日常必用：\"Would it be possible to reschedule...\""],
+      ["d24","daily","unwind","v.","/ˌʌnˈwaɪnd/","放鬆；舒緩壓力","To relax after a period of work or tension.","I like to unwind by playing video games or going for a jog at night.","口說引導：\"My favorite way to unwind is...\""],
+      ["d25","daily","versatile","adj.","/ˈvɜːrsətl/","多才多藝的；多用途的","Able to adapt or be adapted to many different functions or activities.","Python is a remarkably versatile language used from web apps to AI.","試著說：\"This tool is so versatile that...\""],
+      ["d26","daily","affordable","adj.","/əˈfɔːrdəbl/","負擔得起的；平價的","Inexpensive; reasonably priced.","It's getting harder to find an affordable apartment near the MRT station.","口說練習：\"We're looking for an affordable place to...\""],
+      ["d27","daily","ambitious","adj.","/æmˈbɪʃəs/","有野心的；雄心勃勃的","Having or showing a strong desire and determination to succeed.","Launching the prototype within three weeks is an ambitious goal.","試著說：\"My most ambitious goal this year is...\""],
+      ["d28","daily","assertive","adj.","/əˈsɜːrtɪv/","堅定自信的；果斷表達的","Having or showing a confident and forceful personality without being aggressive.","Being assertive helps you set healthy boundaries at work.","口說引導：\"I'm learning to be more assertive when...\""],
+      ["d29","daily","attentive","adj.","/əˈtentɪv/","專注的；細心周到的","Paying close attention to something; assiduously attending to comfort or wishes.","The staff at that cafe are always warm and attentive.","試著說：\"Good listeners are always attentive to...\""],
+      ["d30","daily","candid","adj.","/ˈkændɪd/","坦率的；直言不諱的","Truthful and straightforward; frank.","I really value candid feedback, even when it's tough to hear.","口說練習：\"To be candid with you, I think...\""],
+      ["d31","daily","chaotic","adj.","/keɪˈɑːtɪk/","混亂的；一團糟的","In a state of complete confusion and disorder.","The airport terminal was utterly chaotic after three flights were delayed.","試著說：\"Things got a bit chaotic when...\""],
+      ["d32","daily","clumsy","adj.","/ˈklʌmzi/","笨手笨腳的；拙劣的","Awkward in movement or in handling things.","I'm so clumsy in the morning before I've had my first cup of coffee.","口說練習：\"I felt a bit clumsy when I...\""],
+      ["d33","daily","cozy","adj.","/ˈkoʊzi/","溫暖舒適的；愜意的","Giving a feeling of comfort, warmth, and relaxation.","We found a cozy little bookstore tucked away in a quiet alley.","試著說：\"Nothing beats a cozy evening with...\""],
+      ["d34","daily","craving","n.","/ˈkreɪvɪŋ/","強烈的渴望（尤指食物）","A powerful desire for something.","I suddenly have a huge craving for bubble tea and fried chicken.","日常常用：\"I've been having a craving for...\""],
+      ["d35","daily","cynical","adj.","/ˈsɪnɪkl/","憤世嫉俗的；冷嘲熱諷的","Believing that people are motivated purely by self-interest; distrustful.","Don't be so cynical—some people genuinely want to help.","試著說：\"It's easy to become cynical when...\""],
+      ["d36","daily","decisive","adj.","/dɪˈsaɪsɪv/","果斷的；決定性的","Settling an issue; producing a definite result; having the ability to decide quickly.","A good leader needs to be decisive during a crisis.","口說練習：\"I wish I were more decisive when ordering...\""],
+      ["d37","daily","dedicated","adj.","/ˈdedɪkeɪtɪd/","專心致志的；敬業的","Devoted to a task or purpose; having single-minded loyalty or integrity.","She is a dedicated researcher who never cuts corners.","試著說：\"He is deeply dedicated to improving...\""],
+      ["d38","daily","defensive","adj.","/dɪˈfensɪv/","防衛心強的；急於辯解的","Very anxious to challenge or avoid criticism.","He got really defensive when I pointed out a minor bug in his code.","口說引導：\"Try not to get defensive when someone gives...\""],
+      ["d39","daily","distracted","adj.","/dɪˈstræktɪd/","分心的；注意力不集中的","Unable to concentrate because one's mind is preoccupied.","I keep getting distracted by phone notifications while studying.","試著說：\"I easily get distracted if...\""],
+      ["d40","daily","empathetic","adj.","/ˌempəˈθetɪk/","有同理心的","Showing an ability to understand and share the feelings of another.","An empathetic manager knows when the team needs a break.","口說練習：\"It helps to be empathetic toward...\""],
+      ["d41","daily","enthusiastic","adj.","/ɪnˌθuːziˈæstɪk/","充滿熱情的；熱衷的","Having or showing intense and eager enjoyment, interest, or approval.","The audience was super enthusiastic about the live demo.","試著說：\"I'm really enthusiastic about learning...\""],
+      ["d42","daily","extravagant","adj.","/ɪkˈstrævəɡənt/","奢侈的；鋪張浪費的","Lacking restraint in spending money or using resources.","Buying a designer watch right after graduation felt a bit extravagant.","口說練習：\"That restaurant is a bit too extravagant for...\""],
+      ["d43","daily","fascinated","adj.","/ˈfæsɪneɪtɪd/","著迷的；極感興趣的","Strongly attracted and interested.","I've always been fascinated by how human memory works.","試著說：\"I'm fascinated by the idea that...\""],
+      ["d44","daily","frantic","adj.","/ˈfræntɪk/","焦急萬分的；手忙腳亂的","Wild or distraught with fear, anxiety, or other emotion.","We made a frantic dash to the gate just before boarding closed.","口說引導：\"There was a frantic rush to finish...\""],
+      ["d45","daily","frugal","adj.","/ˈfruːɡl/","節儉的；精打細算的","Sparing or economical with regard to money or food.","Being frugal in your twenties gives you more financial freedom later.","試著說：\"I try to be frugal with daily expenses so...\""],
+      ["d46","daily","grateful","adj.","/ˈɡreɪtfl/","感激的；感謝的","Feeling or showing an appreciation of kindness; thankful.","I'm truly grateful for the friends who supported me this year.","口說練習：\"I'm really grateful that I had the chance to...\""],
+      ["d47","daily","gullible","adj.","/ˈɡʌləbl/","輕信他人的；容易受騙的","Easily persuaded to believe something; credulous.","He's so gullible that he fell for every single April Fools' prank.","試著說：\"You shouldn't be too gullible about online...\""],
+      ["d48","daily","hesitant","adj.","/ˈhezɪtənt/","猶豫的；遲疑的","Tentative, unsure, or slow in acting or speaking.","I was hesitant to speak up in English at first, but practice helped.","口說引導：\"Don't be hesitant to ask if...\""],
+      ["d49","daily","humble","adj.","/ˈhʌmbl/","謙虛的；謙遜的","Having or showing a modest or low estimate of one's own importance.","Despite winning the top award, he remained remarkably humble.","試著說：\"Staying humble helps you keep learning...\""],
+      ["d50","daily","impulsive","adj.","/ɪmˈpʌlsɪv/","衝動的；憑一時興起的","Acting or done without forethought.","I'm trying to cut back on impulsive online shopping late at night.","口說練習：\"That was a pretty impulsive purchase...\""],
+      ["d51","daily","indifferent","adj.","/ɪnˈdɪfrənt/","漠不關心的；無所謂的","Having no particular interest or sympathy; unconcerned.","He seemed completely indifferent to which restaurant we picked.","試著說：\"I'm pretty indifferent about...\""],
+      ["d52","daily","insecure","adj.","/ˌɪnsɪˈkjʊr/","缺乏安全感的；不自信的","Not confident or assured; uncertain and anxious.","It's totally normal to feel insecure when starting a brand-new job.","口說引導：\"Many people feel insecure about their accent, but...\""],
+      ["d53","daily","insightful","adj.","/ˈɪnsaɪtfl/","有洞察力的；見解深刻的","Having or showing an accurate and deep understanding; perceptive.","Thank you for sharing such an insightful perspective on the issue.","會議必用：\"That's a really insightful observation.\""],
+      ["d54","daily","intimidating","adj.","/ɪnˈtɪmɪdeɪtɪŋ/","令人生畏的；嚇人的","Having a frightening, overawing, or threatening effect.","Speaking in front of 200 people can be pretty intimidating.","試著說：\"The textbook looked intimidating at first, but...\""],
+      ["d55","daily","irritable","adj.","/ˈɪrɪtəbl/","易怒的；煩躁的","Having or showing a tendency to be easily annoyed or made angry.","I get noticeably irritable whenever I don't get enough sleep.","口說練習：\"Lack of caffeine makes me a bit irritable...\""],
+      ["d56","daily","lenient","adj.","/ˈliːniənt/","寬容的；寬大的","More merciful or tolerant than expected.","The professor was surprisingly lenient with the late submission.","試著說：\"Parents today are sometimes more lenient about...\""],
+      ["d57","daily","mediocre","adj.","/ˌmiːdiˈoʊkər/","平庸的；普通的","Of only moderate quality; not very good.","The movie had a huge budget, yet the storyline was utterly mediocre.","口說引導：\"The food was honestly pretty mediocre for that price.\""],
+      ["d58","daily","meticulous","adj.","/məˈtɪkjələs/","一絲不苟的；極為細心的","Showing great attention to detail; very careful and precise.","She keeps meticulous notes for every single experiment she runs.","試著說：\"You have to be meticulous when checking...\""],
+      ["d59","daily","modest","adj.","/ˈmɑːdɪst/","謙虛的；適度的","Unassuming or moderate in the estimation of one's abilities or achievements.","We made modest progress today, which is still better than nothing.","口說練習：\"He's always modest about his achievements.\""],
+      ["d60","daily","naive","adj.","/naɪˈiːv/","天真的；缺乏經驗的","Showing a lack of experience, wisdom, or judgment.","Looking back, it was a bit naive to think the project would finish early.","試著說：\"I used to be naive enough to believe...\""],
+      ["d61","daily","observant","adj.","/əbˈzɜːrvənt/","觀察力敏銳的","Quick to notice things.","You're really observant—nobody else noticed I got a haircut!","口說引導：\"Being observant helps you pick up on...\""],
+      ["d62","daily","outspoken","adj.","/ˌaʊtˈspoʊkən/","直言不諱的；坦率發聲的","Frank in stating one's opinions, especially if they are critical or controversial.","She has always been an outspoken advocate for work-life balance.","試著說：\"He's quite outspoken during team meetings.\""],
+      ["d63","daily","persistent","adj.","/pərˈsɪstənt/","堅持不懈的；持續存在的","Continuing firmly in a course of action in spite of difficulty or opposition.","If you stay persistent, your speaking fluency will definitely improve.","口說練習：\"Staying persistent is the secret to...\""],
+      ["d64","daily","pessimistic","adj.","/ˌpesɪˈmɪstɪk/","悲觀的","Tending to see the worst aspect of things or believe that the worst will happen.","Try not to be too pessimistic before we even see the results.","試著說：\"I'm not pessimistic, I'm just being realistic.\""],
+      ["d65","daily","picky","adj.","/ˈpɪki/","挑剔的；挑嘴的","Fussy and hard to please.","I'm not a picky eater at all—I'll happily try almost anything.","日常常用：\"I'm pretty picky when it comes to...\""],
+      ["d66","daily","punctual","adj.","/ˈpʌŋktʃuəl/","準時的；守時的","Happening or doing something at the agreed or proper time.","Being punctual shows respect for other people's time.","試著說：\"I always try to be punctual for...\""],
+      ["d67","daily","reckless","adj.","/ˈrekləs/","魯莽的；不計後果的","Without thinking or caring about the consequences of an action.","Driving that fast in heavy rain is completely reckless.","口說引導：\"Investing all your savings in one stock is reckless.\""],
+      ["d68","daily","resilient","adj.","/rɪˈzɪliənt/","有韌性的；能迅速恢復的","Able to withstand or recover quickly from difficult conditions.","Kids are often much more resilient than adults give them credit for.","試著說：\"Going through tough times made me more resilient.\""],
+      ["d69","daily","resourceful","adj.","/rɪˈsɔːrsfl/","足智多謀的；善於解決問題的","Having the ability to find quick and clever ways to overcome difficulties.","She is incredibly resourceful and can fix almost any issue with limited tools.","口說練習：\"Being resourceful matters more than memorizing...\""],
+      ["d70","daily","sarcastic","adj.","/sɑːrˈkæstɪk/","諷刺的；挖苦的","Marked by or given to using irony in order to mock or convey contempt.","I couldn't tell if he was being serious or just sarcastic.","試著說：\"It's hard to convey a sarcastic tone over text.\""],
+      ["d71","daily","sincere","adj.","/sɪnˈsɪr/","真摯的；誠懇的","Free from pretense or deceit; proceeding from genuine feelings.","Please accept my sincere apologies for the delayed reply.","日常必用：\"He offered a sincere apology for...\""],
+      ["d72","daily","stubborn","adj.","/ˈstʌbərn/","固執的；倔強的","Having or showing dogged determination not to change one's attitude or position.","Once he makes up his mind, he can be pretty stubborn.","口說引導：\"I can be a little stubborn about...\""],
+      ["d73","daily","subtle","adj.","/ˈsʌtl/","微妙的；不明顯的","So delicate or precise as to be difficult to analyze or describe.","There is a subtle difference in flavor between these two coffee beans.","試著說：\"I noticed a subtle change in...\""],
+      ["d74","daily","sympathetic","adj.","/ˌsɪmpəˈθetɪk/","有同情心的；表示理解的","Feeling, showing, or expressing sympathy.","My advisor was very sympathetic when I caught the flu before the deadline.","口說練習：\"She was really sympathetic when I told her...\""],
+      ["d75","daily","tactful","adj.","/ˈtæktfl/","圓滑得體的；顧及他人感受的","Having or showing skill and sensitivity in dealing with others or difficult issues.","She found a tactful way to decline the invitation without hurting anyone.","試著說：\"It takes a tactful approach to point out...\""],
+      ["d76","daily","tedious","adj.","/ˈtiːdiəs/","枯燥乏味的；冗長沉悶的","Too long, slow, or dull; tiresome or monotonous.","Manually labeling thousands of images is an extremely tedious task.","口說引導：\"Automating tedious tasks saves so much time.\""],
+      ["d77","daily","thorough","adj.","/ˈθɜːroʊ/","徹底的；周詳的","Complete with regard to every detail; not superficial or partial.","We did a thorough check of the apartment before moving in.","試著說：\"Thanks for such a thorough review of...\""],
+      ["d78","daily","thoughtful","adj.","/ˈθɔːtfl/","周到的；深思熟慮的","Showing consideration for the needs of other people; absorbed in thought.","That was such a thoughtful birthday gift—you remembered my favorite author!","日常常用：\"That's really thoughtful of you.\""],
+      ["d79","daily","tolerant","adj.","/ˈtɑːlərənt/","寬容的；能忍受的","Showing willingness to allow the existence of opinions or behavior that one does not necessarily agree with.","Living with roommates teaches you to be more tolerant of different habits.","試著說：\"We should be tolerant of different viewpoints.\""],
+      ["d80","daily","trivial","adj.","/ˈtrɪviəl/","微不足道的；瑣碎的","Of little value or importance.","Let's not waste an hour arguing over trivial formatting details.","口說引導：\"Don't stress over trivial things like...\""],
+      ["d81","daily","vague","adj.","/veɪɡ/","模糊的；不明確的","Of uncertain, indefinite, or unclear character or meaning.","His directions were a bit vague, so we took a wrong turn.","試著說：\"I only have a vague memory of...\""],
+      ["d82","daily","vivid","adj.","/ˈvɪvɪd/","生動的；清晰的","Producing powerful feelings or strong, clear images in the mind.","I still have vivid memories of my first solo trip abroad.","口說練習：\"She gave a vivid description of...\""],
+      ["d83","daily","vulnerable","adj.","/ˈvʌlnərəbl/","脆弱的；易受傷害的","Exposed to the possibility of being attacked or harmed, either physically or emotionally.","Opening up and being vulnerable takes real courage.","試著說：\"Outdated software leaves the system vulnerable to...\""],
+      ["d84","daily","witty","adj.","/ˈwɪti/","機智風趣的","Showing or characterized by quick and inventive verbal humor.","He always comes up with witty remarks that make the whole room laugh.","口說引導：\"I love comedians who have a witty sense of humor.\""],
+      ["d85","daily","burnout","n.","/ˈbɜːrnaʊt/","職業倦怠；身心耗竭","Physical or mental collapse caused by overwork or stress.","Working every weekend without rest is the fastest road to burnout.","日常常用：\"Taking regular breaks helps prevent burnout.\""],
+      ["d86","daily","dilemma","n.","/dɪˈlemə/","兩難困境","A situation in which a difficult choice has to be made between two or more alternatives.","I'm facing a real dilemma: take the high-paying job or pursue my passion.","試著說：\"I'm stuck in a dilemma between...\""],
+      ["d87","daily","etiquette","n.","/ˈetɪkət/","禮儀；規範","The customary code of polite behavior in society or among members of a particular profession.","Knowing basic email etiquette is essential in a professional workplace.","口說練習：\"Dining etiquette varies quite a bit across cultures.\""],
+      ["d88","daily","feedback","n.","/ˈfiːdbæk/","回饋；意見反饋","Information about reactions to a product or performance used as a basis for improvement.","I'd love to get your honest feedback on my presentation slides.","會議必用：\"Any feedback on this draft would be greatly appreciated.\""],
+      ["d89","daily","habitual","adj.","/həˈbɪtʃuəl/","習慣性的；慣常的","Done or doing constantly or as a habit.","Checking my phone right after waking up has become a habitual reflex.","試著說：\"I'm trying to break my habitual...\""],
+      ["d90","daily","hospitality","n.","/ˌhɑːspɪˈtæləti/","熱情款待；好客","The friendly and generous reception and entertainment of guests or strangers.","Taiwan is famous around the world for its warm hospitality.","口說引導：\"Thank you so much for your wonderful hospitality.\""],
+      ["d91","daily","incentive","n.","/ɪnˈsentɪv/","誘因；激勵機制","A thing that motivates or encourages one to do something.","The early-bird discount gave me enough incentive to register today.","試著說：\"There's a strong financial incentive to...\""],
+      ["d92","daily","instinct","n.","/ˈɪnstɪŋkt/","直覺；本能","An innate, typically fixed pattern of behavior; a natural gut feeling.","Sometimes you just have to trust your gut instinct.","口說練習：\"My first instinct was to...\""],
+      ["d93","daily","itinerary","n.","/aɪˈtɪnəreri/","行程表；旅遊路線","A planned route or journey.","Let's keep our Kyoto itinerary relaxed so we aren't rushing everywhere.","旅遊必用：\"Have you finalized the itinerary for...\""],
+      ["d94","daily","legitimate","adj.","/lɪˈdʒɪtɪmət/","合情合理的；合法的","Conforming to the law or to rules; able to be defended with logic or justification.","That's a completely legitimate concern—let's address it right away.","試著說：\"He raised a legitimate point about...\""],
+      ["d95","daily","mandatory","adj.","/ˈmændətɔːri/","強制的；必須的","Required by law or rules; compulsory.","Attendance at tomorrow's safety orientation is mandatory for all new members.","口說引導：\"Is this meeting mandatory or optional?\""],
+      ["d96","daily","mutual","adj.","/ˈmjuːtʃuəl/","相互的；共同的","Experienced or done by each of two or more parties toward the other.","We actually met through a mutual friend back in university.","日常常用：\"Good teamwork is built on mutual respect.\""],
+      ["d97","daily","oblivious","adj.","/əˈblɪviəs/","毫無察覺的；未注意到的","Not aware of or not concerned about what is happening around one.","With his noise-canceling headphones on, he was totally oblivious to the doorbell.","試著說：\"I was completely oblivious to the fact that...\""],
+      ["d98","daily","precaution","n.","/prɪˈkɔːʃn/","預防措施","A measure taken in advance to prevent something dangerous or unpleasant.","I brought an umbrella as a precaution even though the sky looked clear.","口說練習：\"Just as a precaution, let's back up the files.\""],
+      ["d99","daily","reassure","v.","/ˌriːəˈʃʊr/","使安心；打消疑慮","To say or do something to remove the doubts and fears of someone.","She called to reassure me that everything was under control.","試著說：\"It really reassured me to hear that...\""],
+      ["d100","daily","vibe","n.","/vaɪb/","氛圍；感覺（口語高頻）","A person's emotional state or the atmosphere of a place as communicated to others.","This coffee shop has such a chill, creative vibe for getting work done.","日常必用：\"I really like the vibe of this place.\""],
+
+      // === SPEAKING & WRITING EXPRESSION (14 words) ===
+      ["s1","speaking","articulate","v.","/ɑːrˈtɪkjuleɪt/","清楚表達；明確闡述","To express an idea, thought, or feeling clearly and effectively in words.","During the thesis defense, she clearly articulated the core contribution of her algorithm.","試著說：\"In my research, I need to articulate why...\""],
+      ["s2","speaking","elaborate","v.","/ɪˈlæbəreɪt/","詳盡說明；進一步闡述","To develop or present a theory, policy, or system in detail.","Could you elaborate on why the baseline model underperformed?","會議常用：\"Let me elaborate on that point...\""],
+      ["s3","speaking","nuance","n.","/ˈnuːɑːns/","細微差別；微妙之處","A subtle difference in or shade of meaning, expression, or sound.","Standard translation tools often miss the cultural nuances of discussions.","造句練習：\"There is an important nuance between...\""],
+      ["s4","speaking","concise","adj.","/kənˈsaɪs/","簡明扼要的","Giving a lot of information clearly and in a few words.","Keep your abstract concise so reviewers grasp the main point immediately.","口說引導：\"Let me give you a concise summary of...\""],
+      ["s5","speaking","coherent","adj.","/koʊˈhɪrənt/","連貫的；條理分明的","Logical and consistent; forming a unified whole.","You need a coherent narrative to connect your data to the conclusion.","試著說：\"To make my presentation more coherent, I will...\""],
+      ["s6","speaking","persuasive","adj.","/pərˈsweɪsɪv/","有說服力的","Good at persuading someone to do or believe something through reasoning.","She made a persuasive argument for switching to a modular architecture.","口說練習：\"The most persuasive evidence we have is...\""],
+      ["s7","speaking","emphasize","v.","/ˈemfəsaɪz/","強調；著重指出","To give special importance or prominence to something in speaking or writing.","I want to emphasize that user privacy remains our top priority.","簡報必用：\"I'd like to emphasize two key takeaways...\""],
+      ["s8","speaking","paraphrase","v.","/ˈpærəfreɪz/","換句話說；改寫釋義","To express the meaning of something using different words for greater clarity.","When you forget a specific word, learn to paraphrase it smoothly.","口說引導：\"To paraphrase what he just said...\""],
+      ["s9","speaking","convey","v.","/kənˈveɪ/","傳達；表達（想法或情感）","To make an idea, impression, or feeling known or understandable to someone.","Visual charts often convey complex trends much faster than tables.","試著說：\"What I'm trying to convey here is...\""],
+      ["s10","speaking","compelling","adj.","/kəmˈpelɪŋ/","令人信服的；引人入勝的","Evoking interest, attention, or admiration in a powerfully irresistible way.","The team presented compelling evidence that latency dropped by 40%.","口說練習：\"That's a compelling reason to adopt...\""],
+      ["s11","speaking","undermine","v.","/ˌʌndərˈmaɪn/","削弱；破壞（基礎或信心）","To lessen the effectiveness, power, or ability of, especially gradually.","Inconsistent data can seriously undermine the credibility of a paper.","試著說：\"This flaw could undermine our main argument.\""],
+      ["s12","speaking","plausible","adj.","/ˈplɔːzəbl/","合情合理的；看似可信的","Seeming reasonable or probable.","That sounds like a plausible explanation for the sudden spike in traffic.","口說引導：\"One plausible reason for this result is...\""],
+      ["s13","speaking","ambiguous","adj.","/æmˈbɪɡjuəs/","模稜兩可的；含糊不清的","Open to more than one interpretation; not having one obvious meaning.","The contract wording was somewhat ambiguous regarding overtime pay.","試著說：\"Let's rewrite this sentence so it's less ambiguous.\""],
+      ["s14","speaking","pragmatic","adj.","/præɡˈmætɪk/","務實的；講求實效的","Dealing with things sensibly and realistically based on practical considerations.","Given the tight deadline, we took a pragmatic approach to fix the bottleneck first.","口說練習：\"From a pragmatic standpoint, we should...\""],
+
+      // === ACADEMIC & ENGINEERING (12 words) ===
+      ["a1","academic","segregation","n.","/ˌseɡrɪˈɡeɪʃn/","分離；隔離；偏析","The action or state of setting someone or something apart from others.","Proper data segregation between training and test sets prevents leakage.","實驗室常用：\"Data segregation is critical because...\""],
+      ["a2","academic","granular","adj.","/ˈɡrænjələr/","精細的；高顆粒度的","Characterized by a high level of granularity or fine detail.","This dashboard provides a granular breakdown of power usage per module.","試著說：\"We need a more granular analysis of...\""],
+      ["a3","academic","calibrate","v.","/ˈkælɪbreɪt/","校準；標定","To mark a gauge or adjust the accuracy of a measuring instrument or model.","We must calibrate the sensors before collecting field experiment data.","口說引導：\"Have we calibrated the equipment for...\""],
+      ["a4","academic","methodology","n.","/ˌmeθəˈdɑːlədʒi/","方法論；研究方法","A system of methods used in a particular area of study or activity.","Section 3 outlines our experimental methodology and evaluation metrics.","論文常用：\"Our methodology differs from prior work by...\""],
+      ["a5","academic","hypothesis","n.","/haɪˈpɑːθəsɪs/","假說；假設","A supposition or proposed explanation made on the basis of limited evidence.","The experimental results strongly support our initial hypothesis.","試著說：\"To test this hypothesis, we designed...\""],
+      ["a6","academic","empirical","adj.","/ɪmˈpɪrɪkl/","實證的；基於實驗觀察的","Based on, concerned with, or verifiable by observation or experience rather than theory.","Our design choices are backed by empirical evidence from fifty benchmarks.","口說練習：\"Empirical results demonstrate that...\""],
+      ["a7","academic","discrepancy","n.","/dɪˈskrepənsi/","差異；不一致；出入","A lack of compatibility or similarity between two or more facts.","We noticed a discrepancy between the simulation and real-world measurements.","報告數據：\"We need to investigate the discrepancy between...\""],
+      ["a8","academic","correlate","v.","/ˈkɔːrəleɪt/","相關聯；相互影響","To have a mutual relationship or connection in which one thing affects another.","Higher ambient temperatures strongly correlate with increased error rates.","試著說：\"These two variables appear to correlate closely.\""],
+      ["a9","academic","simulate","v.","/ˈsɪmjuleɪt/","模擬；仿真","To imitate the appearance, character, or behavior of a system using a model.","We used Monte Carlo methods to simulate extreme network congestion.","口說引導：\"We simulated the environment to predict...\""],
+      ["a10","academic","optimize","v.","/ˈɑːptɪmaɪz/","優化；最佳化","To make the best or most effective use of a situation, opportunity, or resource.","By pruning unused layers, we optimized inference speed on mobile devices.","試著說：\"Our next step is to optimize...\""],
+      ["a11","academic","parameter","n.","/pəˈræmɪtər/","參數；界定範圍","A numerical or other measurable factor forming one of a set that defines a system.","Tuning the learning rate parameter drastically improved convergence.","口說練習：\"We kept all other parameters constant during...\""],
+      ["a12","academic","threshold","n.","/ˈθreʃhoʊld/","閾值；臨界點；門檻","The magnitude or intensity that must be exceeded for a certain result to occur.","Once the voltage exceeds a critical threshold, the circuit shuts down safely.","試著說：\"We set the confidence threshold at...\""],
+
+      // === FINANCE & MARKETS (12 words) ===
+      ["f1","finance","volatility","n.","/ˌvɑːləˈtɪləti/","波動性；劇烈起伏","Liability to change rapidly and unpredictably, especially in asset prices.","High market volatility around earnings season requires stricter risk control.","市場討論：\"During periods of high volatility, I prefer...\""],
+      ["f2","finance","liquidity","n.","/lɪˈkwɪdəti/","流動性；變現能力","The availability of liquid assets to a market or ease of converting assets to cash.","Central bank rate decisions directly impact global market liquidity.","試著說：\"High liquidity allows investors to...\""],
+      ["f3","finance","leverage","n./v.","/ˈlevərɪdʒ/","槓桿；善用優勢","Use borrowed capital for an investment; or use something to maximum advantage.","Tech firms are leveraging AI infrastructure to gain a competitive edge.","雙關實用：\"We can leverage existing resources to...\""],
+      ["f4","finance","diversify","v.","/daɪˈvɜːrsɪfaɪ/","多元化；分散風險","To enlarge or vary a range of products or investments to reduce risk.","Financial advisors always recommend diversifying across multiple asset classes.","口說引導：\"Diversifying your portfolio helps protect against...\""],
+      ["f5","finance","allocate","v.","/ˈæləkeɪt/","配置；分配（資金或資源）","To distribute resources or capital for a particular purpose.","They decided to allocate 20% of the budget toward R&D expansion.","試著說：\"How should we allocate our time and budget...\""],
+      ["f6","finance","momentum","n.","/moʊˈmentəm/","動能；勢頭；推動力","The impetus and driving force gained by the development of a trend.","Semiconductor stocks maintained strong upward momentum this quarter.","口說練習：\"The project is finally gaining strong momentum.\""],
+      ["f7","finance","recession","n.","/rɪˈseʃn/","經濟衰退；不景氣","A period of temporary economic decline during which trade and activity fall.","Companies often tighten hiring budgets when fearing an upcoming recession.","試著說：\"During a recession, defensive sectors tend to...\""],
+      ["f8","finance","inflation","n.","/ɪnˈfleɪʃn/","通貨膨脹","A general increase in prices and fall in the purchasing value of money.","Persistent inflation has pushed up everyday living costs worldwide.","口說引導：\"High inflation erodes purchasing power over time.\""],
+      ["f9","finance","valuation","n.","/ˌvæljuˈeɪʃn/","估值；價值評估","An estimation of something's worth, especially a company or stock.","Investors questioned whether the startup's sky-high valuation was justified.","試著說：\"Compared to its peers, the valuation looks...\""],
+      ["f10","finance","hedge","v./n.","/hedʒ/","避險；對沖風險","To protect oneself against financial loss by making counterbalancing investments.","Gold is traditionally viewed as a hedge against currency depreciation.","口說練習：\"Some investors use bonds to hedge against...\""],
+      ["f11","finance","yield","n./v.","/jiːld/","殖利率；良率；產出","The income return on an investment, or the output produced by a process.","Rising Treasury yields often put pressure on high-growth tech stocks.","試著說：\"This strategy yielded much better returns than...\""],
+      ["f12","finance","consolidate","v.","/kənˈsɑːlɪdeɪt/","盤整；整合；鞏固","To combine into a single more effective whole; or move sideways in price.","After a sharp rally, the index began to consolidate near its recent highs.","口說引導：\"The market needs time to consolidate before...\""]
+    ];
+
+    const DEFAULT_WORDS = RAW_CURATED.map(([id, category, word, pos, ipa, zh, en, example, prompt]) => ({
+      id, category, word, pos, ipa, zh, en, example, prompt
+    }));
+
+    const CAT_LABELS = {
+      all: "全部單字",
+      favorites: "⭐ 我的最愛",
+      daily: "日常會話進階",
+      speaking: "口說與寫作表達",
+      academic: "理工與學術研究",
+      finance: "財經與市場動態"
+    };
+
+    // ==================== 3. STATE & PERSISTENCE (localStorage) ====================
+    const STORAGE_KEY = "active_vocab_lab_liquid_v2";
+    let storageAvailable = true;
+
+    let state = {
+      masteredIds: [],
+      reviewIds: [],
+      favoriteIds: [],
+      customWords: [],
+      wordCache: {},
+      streak: 1,
+      lastStudyDate: getTodayStr(),
+      activeCategory: "all",
+      currentCardId: null,
+      speechRate: 1.0,
+      quizStats: { total: 0, correct: 0 }
+    };
+
+    let currentTab = "flashcard";
+    let isFlipped = false;
+    let currentDeck = [];
+    let currentIndex = 0;
+
+    // Quiz runtime
+    let quizMode = "cloze";
+    let currentQuiz = null;
+    let quizAnswered = false;
+
+    // Word bank runtime (pagination for 5,000+ words)
+    let bankPage = 1;
+    const BANK_PAGE_SIZE = 40;
+    let searchDebounceTimer = null;
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+          if (!state.quizStats) state.quizStats = { total: 0, correct: 0 };
+          if (!Array.isArray(state.masteredIds)) state.masteredIds = [];
+          if (!Array.isArray(state.reviewIds)) state.reviewIds = [];
+          if (!Array.isArray(state.favoriteIds)) state.favoriteIds = [];
+          if (!Array.isArray(state.customWords)) state.customWords = [];
+          if (!state.wordCache) state.wordCache = {};
+        }
+        // Daily streak update
+        const today = getTodayStr();
+        if (state.lastStudyDate !== today) {
+          const y = new Date(Date.now() - 86400000);
+          const yesterdayStr = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, "0")}-${String(y.getDate()).padStart(2, "0")}`;
+          state.streak = state.lastStudyDate === yesterdayStr ? (state.streak || 1) + 1 : 1;
+          state.lastStudyDate = today;
+          saveState();
+        }
+      } catch (err) {
+        storageAvailable = false;
+        document.getElementById("storage-warning").style.display = "block";
+      }
+    }
+
+    function saveState() {
+      updateHeaderUI();
+      if (!storageAvailable) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        storageAvailable = false;
+        document.getElementById("storage-warning").style.display = "block";
+      }
+    }
+
+    function getAllWords() {
+      return [...DEFAULT_WORDS, ...state.customWords].map(w => {
+        const cached = state.wordCache[w.word.toLowerCase()];
+        return cached ? { ...w, ...cached } : w;
+      });
+    }
+
+    function getFilteredWords(cat = state.activeCategory) {
+      const all = getAllWords();
+      if (cat === "all") return all;
+      if (cat === "favorites") {
+        const favSet = new Set(state.favoriteIds);
+        return all.filter(w => favSet.has(w.id));
+      }
+      return all.filter(w => w.category === cat);
+    }
+
+    // ==================== 4. UI HELPERS & TTS ====================
+    function showToast(msg) {
+      const wrap = document.getElementById("toast-wrap");
+      const el = document.createElement("div");
+      el.className = "toast-item liquid-glass";
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(-8px)";
+        el.style.transition = "all 0.25s ease";
+        setTimeout(() => el.remove(), 260);
+      }, 2100);
+    }
+
+    function speakText(text) {
+      if (!text) return;
+      if (!("speechSynthesis" in window)) {
+        showToast("此瀏覽器不支援語音朗讀");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = state.speechRate || 1.0;
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = voices.find(v => v.lang === "en-US" && /Google|Samantha|Natural|Alex/i.test(v.name)) || voices.find(v => v.lang.startsWith("en-US"));
+      if (preferred) u.voice = preferred;
+      window.speechSynthesis.speak(u);
+    }
+
+    function toggleSpeechRate() {
+      state.speechRate = state.speechRate === 1.0 ? 0.8 : 1.0;
+      saveState();
+      showToast(`語音速度已切換為 ${state.speechRate.toFixed(1)}x`);
+    }
+
+    function updateHeaderUI() {
+      const all = getAllWords();
+      const masteredSet = new Set(state.masteredIds);
+      const masteredCount = all.filter(w => masteredSet.has(w.id)).length;
+      document.getElementById("hdr-streak").textContent = state.streak;
+      document.getElementById("hdr-mastered").textContent = masteredCount;
+      document.getElementById("hdr-total").textContent = all.length;
+      document.getElementById("speed-label").textContent = `${state.speechRate.toFixed(1)}x`;
+      document.getElementById("fav-chip-count").textContent = state.favoriteIds.length;
+    }
+
+    // ==================== 5. NAVIGATION & CATEGORY ====================
+    function switchTab(tab) {
+      currentTab = tab;
+      ["flashcard", "quiz", "wordbank"].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
+        document.getElementById(`nav-${t}`).classList.toggle("active", t === tab);
+      });
+      if (tab === "flashcard") {
+        rebuildDeck(false);
+        renderFlashcard();
+      } else if (tab === "quiz") {
+        nextQuizQuestion();
+      } else if (tab === "wordbank") {
+        bankPage = 1;
+        renderWordBank();
+      }
+    }
+
+    function setCategory(cat) {
+      state.activeCategory = cat;
+      saveState();
+      document.querySelectorAll(".cat-chip").forEach(btn => {
+        btn.classList.remove("active", "fav-active");
+        if (btn.dataset.cat === cat) {
+          btn.classList.add(cat === "favorites" ? "fav-active" : "active");
+        }
+      });
+      if (currentTab === "flashcard") {
+        rebuildDeck(true);
+        renderFlashcard();
+      } else if (currentTab === "quiz") {
+        nextQuizQuestion();
+      } else if (currentTab === "wordbank") {
+        bankPage = 1;
+        renderWordBank();
+      }
+    }
+
+    // ==================== 6. FLASHCARD ENGINE ====================
+    function rebuildDeck(resetPos = false) {
+      const pool = getFilteredWords();
+      const masteredSet = new Set(state.masteredIds);
+      const reviewSet = new Set(state.reviewIds);
+
+      // Prioritize: reviewIds -> unmastered -> mastered
+      const reviewList = pool.filter(w => reviewSet.has(w.id) && !masteredSet.has(w.id));
+      const newList = pool.filter(w => !reviewSet.has(w.id) && !masteredSet.has(w.id));
+      const masteredList = pool.filter(w => masteredSet.has(w.id));
+
+      currentDeck = [...reviewList, ...newList];
+      if (currentDeck.length === 0) currentDeck = [...masteredList];
+
+      if (!resetPos && state.currentCardId) {
+        const idx = currentDeck.findIndex(w => w.id === state.currentCardId);
+        currentIndex = idx >= 0 ? idx : 0;
+      } else {
+        currentIndex = 0;
+      }
+    }
+
+    function getCurrentCard() {
+      if (currentDeck.length === 0) return null;
+      return currentDeck[currentIndex % currentDeck.length];
+    }
+
+    function renderFlashcard() {
+      const card = getCurrentCard();
+      const statusEl = document.getElementById("fc-status-text");
+      const inner = document.getElementById("card-inner");
+
+      isFlipped = false;
+      inner.classList.remove("is-flipped");
+      inner.style.transform = "";
+
+      if (!card) {
+        statusEl.textContent = state.activeCategory === "favorites"
+          ? "目前尚無收藏單字，點擊卡片右上角 ☆ 加入最愛！"
+          : "此分類目前沒有單字";
+        document.getElementById("fc-word").textContent = "尚無單字";
+        document.getElementById("fc-pos").textContent = "—";
+        document.getElementById("fc-ipa").textContent = "";
+        document.getElementById("fc-cat-badge").textContent = CAT_LABELS[state.activeCategory] || "單字";
+        return;
+      }
+
+      state.currentCardId = card.id;
+      saveState();
+
+      const pool = getFilteredWords();
+      const masteredSet = new Set(state.masteredIds);
+      const unmasteredCount = pool.filter(w => !masteredSet.has(w.id)).length;
+      statusEl.textContent = unmasteredCount > 0
+        ? `待精熟卡片：${unmasteredCount} 張 (目前第 ${currentIndex + 1}/${currentDeck.length} 張)`
+        : `🎉 此分類已全部掌握！(複習模式 ${currentIndex + 1}/${currentDeck.length})`;
+
+      const isFav = state.favoriteIds.includes(card.id);
+      document.getElementById("fc-cat-badge").textContent = CAT_LABELS[card.category] || "進階單字";
+      document.getElementById("fc-pos").textContent = card.pos || "n.";
+      document.getElementById("fc-ipa").textContent = card.ipa || "";
+      document.getElementById("fc-word").textContent = card.word;
+
+      // Back
+      document.getElementById("fc-back-word").textContent = card.word;
+      document.getElementById("fc-back-ipa").textContent = card.ipa || "";
+      document.getElementById("fc-zh").textContent = card.zh || "（自訂匯入單字）";
+      document.getElementById("fc-en").textContent = card.en || "點擊下方按鈕可從雲端辭典自動補齊英文釋義與例句。";
+      document.getElementById("fc-example").textContent = card.example || `Try using "${card.word}" in a natural sentence today.`;
+      document.getElementById("fc-prompt").textContent = card.prompt || `試著用 "${card.word}" 造一個日常生活或工作相關的英文句子。`;
+
+      // Show cloud dictionary fetch button if missing real definition/example
+      const needsFetch = !card.en || !card.example || card.en.includes("雲端辭典");
+      document.getElementById("btn-fetch-dict").classList.toggle("hidden", !needsFetch);
+
+      updateStarButton(document.getElementById("fc-front-star"), isFav);
+      updateStarButton(document.getElementById("fc-back-star"), isFav);
+    }
+
+    function updateStarButton(btn, isFav) {
+      if (!btn) return;
+      btn.textContent = isFav ? "★" : "☆";
+      btn.classList.toggle("is-fav", isFav);
+    }
+
+    function flipCard() {
+      if (!getCurrentCard()) return;
+      isFlipped = !isFlipped;
+      document.getElementById("card-inner").classList.toggle("is-flipped", isFlipped);
+    }
+
+    function rateCurrentCard(action) {
+      const card = getCurrentCard();
+      if (!card) return;
+
+      if (action === "mastered") {
+        if (!state.masteredIds.includes(card.id)) state.masteredIds.push(card.id);
+        state.reviewIds = state.reviewIds.filter(id => id !== card.id);
+        showToast(`✓ 已掌握「${card.word}」`);
+      } else {
+        state.masteredIds = state.masteredIds.filter(id => id !== card.id);
+        if (!state.reviewIds.includes(card.id)) state.reviewIds.push(card.id);
+        showToast(`↺ 「${card.word}」已加入待複習`);
+      }
+
+      const prevId = card.id;
+      rebuildDeck(false);
+      if (currentDeck.length > 0) {
+        const stillIdx = currentDeck.findIndex(w => w.id === prevId);
+        if (stillIdx >= 0) {
+          currentIndex = (stillIdx + 1) % currentDeck.length;
+        } else {
+          currentIndex = currentIndex % currentDeck.length;
+        }
+      }
+      saveState();
+      renderFlashcard();
+    }
+
+    function toggleFavoriteById(wordId, wordLabel = "") {
+      const idx = state.favoriteIds.indexOf(wordId);
+      let added = false;
+      if (idx >= 0) {
+        state.favoriteIds.splice(idx, 1);
+      } else {
+        state.favoriteIds.push(wordId);
+        added = true;
+      }
+      saveState();
+      showToast(added ? `⭐ 已將「${wordLabel}」加入我的最愛` : `已從我的最愛移除「${wordLabel}」`);
+      return added;
+    }
+
+    function toggleCurrentFavorite() {
+      const card = getCurrentCard();
+      if (!card) return;
+      const added = toggleFavoriteById(card.id, card.word);
+      updateStarButton(document.getElementById("fc-front-star"), added);
+      updateStarButton(document.getElementById("fc-back-star"), added);
+      if (state.activeCategory === "favorites" && !added) {
+        rebuildDeck(false);
+        renderFlashcard();
+      }
+    }
+
+    function speakCurrentWord() {
+      const card = getCurrentCard();
+      if (card) speakText(card.word);
+    }
+
+    function speakCurrentExample() {
+      const card = getCurrentCard();
+      if (card && card.example) speakText(card.example);
+    }
+
+    async function fetchCloudDictionary() {
+      const card = getCurrentCard();
+      if (!card) return;
+      const btn = document.getElementById("btn-fetch-dict");
+      btn.textContent = "⏳ 正在查詢雲端辭典...";
+      btn.disabled = true;
+      try {
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(card.word)}`);
+        if (!res.ok) throw new Error("Not found");
+        const data = await res.json();
+        const entry = data[0];
+        const ipa = entry.phonetic || (entry.phonetics && entry.phonetics.find(p => p.text)?.text) || card.ipa || "";
+        const meaning = entry.meanings && entry.meanings[0];
+        const defObj = meaning && meaning.definitions && meaning.definitions[0];
+        const en = defObj?.definition || card.en;
+        const example = (meaning?.definitions?.find(d => d.example)?.example) || card.example;
+        const pos = meaning?.partOfSpeech ? `${meaning.partOfSpeech.slice(0, 3)}.` : card.pos;
+
+        state.wordCache[card.word.toLowerCase()] = { ipa, en, example, pos };
+        saveState();
+        rebuildDeck(false);
+        renderFlashcard();
+        if (!isFlipped) flipCard();
+        showToast(`☁️ 已補齊「${card.word}」的釋義與例句！`);
+      } catch (e) {
+        showToast("雲端辭典暫時查無此字，請稍後再試");
+      } finally {
+        btn.textContent = "☁️ 從雲端辭典自動補齊例句與音標";
+        btn.disabled = false;
+      }
+    }
+
+    // ==================== 7. SWIPE GESTURES & SPECULAR SHIMMER ====================
+    function initCardInteractions() {
+      const stage = document.getElementById("card-stage");
+      const inner = document.getElementById("card-inner");
+      const bLeft = document.getElementById("swipe-left-badge");
+      const bRight = document.getElementById("swipe-right-badge");
+
+      // Specular light tracking
+      stage.addEventListener("pointermove", (e) => {
+        const rect = stage.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        document.getElementById("card-front").style.setProperty("--mx", `${x}%`);
+        document.getElementById("card-front").style.setProperty("--my", `${y}%`);
+        document.getElementById("card-back").style.setProperty("--mx", `${x}%`);
+        document.getElementById("card-back").style.setProperty("--my", `${y}%`);
+      });
+
+      // Touch Swipe
+      let startX = 0, startY = 0, dx = 0, dragging = false;
+      stage.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        dx = 0;
+        dragging = true;
+        inner.style.transition = "none";
+      }, { passive: true });
+
+      stage.addEventListener("touchmove", (e) => {
+        if (!dragging) return;
+        const curX = e.touches[0].clientX - startX;
+        const curY = e.touches[0].clientY - startY;
+        if (Math.abs(curY) > Math.abs(curX) && Math.abs(curX) < 22) return;
+        dx = curX;
+        const baseRot = isFlipped ? "rotateY(180deg)" : "rotateY(0deg)";
+        inner.style.transform = `translateX(${dx}px) rotate(${dx * 0.04}deg) ${baseRot}`;
+        bRight.style.opacity = dx > 40 ? Math.min(1, (dx - 40) / 60) : 0;
+        bLeft.style.opacity = dx < -40 ? Math.min(1, (-dx - 40) / 60) : 0;
+      }, { passive: true });
+
+      stage.addEventListener("touchend", () => {
+        if (!dragging) return;
+        dragging = false;
+        inner.style.transition = "transform 0.52s cubic-bezier(0.22, 1, 0.36, 1)";
+        bLeft.style.opacity = 0;
+        bRight.style.opacity = 0;
+        if (dx > 95) {
+          inner.style.transform = "";
+          rateCurrentCard("mastered");
+        } else if (dx < -95) {
+          inner.style.transform = "";
+          rateCurrentCard("review");
+        } else {
+          inner.style.transform = "";
+        }
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", (e) => {
+        if (currentTab !== "flashcard") return;
+        if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+        if (e.code === "Space") { e.preventDefault(); flipCard(); }
+        if (e.code === "ArrowRight") rateCurrentCard("mastered");
+        if (e.code === "ArrowLeft") rateCurrentCard("review");
+        if (e.key === "f" || e.key === "F") toggleCurrentFavorite();
+      });
+    }
+
+    // ==================== 8. ACTIVE QUIZ ENGINE ====================
+    function setQuizMode(mode) {
+      quizMode = mode;
+      document.getElementById("qmode-cloze").classList.toggle("active", mode === "cloze");
+      document.getElementById("qmode-def").classList.toggle("active", mode === "definition");
+      nextQuizQuestion();
+    }
+
+    function updateQuizScoreUI() {
+      const { total, correct } = state.quizStats;
+      const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+      document.getElementById("quiz-accuracy").textContent = `${pct}%`;
+      document.getElementById("quiz-score-ratio").textContent = `${correct}/${total}`;
+    }
+
+    function nextQuizQuestion() {
+      quizAnswered = false;
+      document.getElementById("quiz-feedback").classList.add("hidden");
+      updateQuizScoreUI();
+
+      const pool = getFilteredWords();
+      const all = getAllWords();
+      const qText = document.getElementById("quiz-question");
+      const qHint = document.getElementById("quiz-hint");
+      const optsWrap = document.getElementById("quiz-options");
+
+      if (pool.length === 0) {
+        qText.textContent = state.activeCategory === "favorites"
+          ? "目前「我的最愛」尚無單字，請先收藏幾個單字再來測驗！"
+          : "此分類尚無足夠單字。";
+        qHint.textContent = "";
+        optsWrap.innerHTML = "";
+        currentQuiz = null;
+        return;
+      }
+
+      const target = pool[Math.floor(Math.random() * pool.length)];
+      let distractors = all.filter(w => w.id !== target.id && w.pos === target.pos);
+      if (distractors.length < 3) distractors = all.filter(w => w.id !== target.id);
+      distractors = distractors.sort(() => Math.random() - 0.5).slice(0, 3);
+      const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+
+      currentQuiz = { target, options };
+
+      if (quizMode === "cloze" && target.example) {
+        document.getElementById("quiz-tag").textContent = "情境克漏字";
+        const regex = new RegExp(`\\b${target.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(s|es|ed|ing|ly)?\\b`, "gi");
+        qText.textContent = target.example.replace(regex, "________");
+        qHint.textContent = `中文提示：${target.zh || target.word}`;
+      } else {
+        document.getElementById("quiz-tag").textContent = "釋義選字";
+        qText.textContent = target.en ? `"${target.en}"` : `中文釋義：${target.zh}`;
+        qHint.textContent = `詞性：${target.pos || "—"} • 中文：${target.zh || "—"}`;
+      }
+
+      optsWrap.innerHTML = "";
+      options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "liquid-pill quiz-opt-btn";
+        btn.dataset.id = opt.id;
+        btn.innerHTML = `<span><strong style="color:#7dd3fc;margin-right:10px;">${["A","B","C","D"][i]}</strong>${opt.word}</span><span style="font-size:12px;color:#94a3b8;">${opt.pos || ""}</span>`;
+        btn.onclick = () => handleQuizChoice(opt, btn);
+        optsWrap.appendChild(btn);
+      });
+    }
+
+    function handleQuizChoice(selected, btnEl) {
+      if (quizAnswered || !currentQuiz) return;
+      quizAnswered = true;
+
+      const target = currentQuiz.target;
+      const isCorrect = selected.id === target.id;
+      state.quizStats.total += 1;
+      if (isCorrect) state.quizStats.correct += 1;
+      saveState();
+      updateQuizScoreUI();
+
+      document.querySelectorAll(".quiz-opt-btn").forEach(b => {
+        b.disabled = true;
+        if (b.dataset.id === target.id) b.classList.add("correct");
+        else if (b === btnEl && !isCorrect) b.classList.add("wrong");
+      });
+
+      const fb = document.getElementById("quiz-feedback");
+      const title = document.getElementById("qf-title");
+      title.textContent = isCorrect ? "✓ 答對了！" : `✕ 正確答案是：${target.word}`;
+      title.style.color = isCorrect ? "#5eead4" : "#fda4af";
+      document.getElementById("qf-desc").innerHTML = `<strong>${target.word}</strong> (${target.pos || ""}) ${target.zh || ""}<br><span style="color:#cbd5e1;font-size:12px;">${target.example || ""}</span>`;
+      updateStarButton(document.getElementById("qf-star"), state.favoriteIds.includes(target.id));
+      fb.classList.remove("hidden");
+      speakText(target.word);
+    }
+
+    function speakQuizQuestion() {
+      if (!currentQuiz) return;
+      const t = currentQuiz.target;
+      speakText(quizMode === "cloze" && t.example ? t.example : (t.en || t.word));
+    }
+
+    function toggleQuizFavorite() {
+      if (!currentQuiz) return;
+      const added = toggleFavoriteById(currentQuiz.target.id, currentQuiz.target.word);
+      updateStarButton(document.getElementById("qf-star"), added);
+    }
+
+    // ==================== 9. WORD BANK (5,000-WORD PAGINATED) ====================
+    function onBankSearchInput() {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        bankPage = 1;
+        renderWordBank();
+      }, 180);
+    }
+
+    function renderWordBank() {
+      const q = document.getElementById("bank-search").value.trim().toLowerCase();
+      let list = getFilteredWords();
+      if (q) {
+        list = list.filter(w =>
+          w.word.toLowerCase().includes(q) ||
+          (w.zh && w.zh.toLowerCase().includes(q)) ||
+          (w.example && w.example.toLowerCase().includes(q))
+        );
+      }
+
+      const visible = list.slice(0, bankPage * BANK_PAGE_SIZE);
+      document.getElementById("bank-summary").textContent = `顯示 ${visible.length} / ${list.length} 個單字`;
+
+      const container = document.getElementById("bank-list");
+      const favSet = new Set(state.favoriteIds);
+      const masteredSet = new Set(state.masteredIds);
+
+      if (visible.length === 0) {
+        container.innerHTML = `<div class="liquid-glass" style="border-radius:22px;padding:28px;text-align:center;color:#cbd5e1;font-size:13.5px;">找不到符合條件的單字。</div>`;
+      } else {
+        const frag = document.createDocumentFragment();
+        visible.forEach(w => {
+          const isFav = favSet.has(w.id);
+          const isMastered = masteredSet.has(w.id);
+          const div = document.createElement("div");
+          div.className = "bank-item liquid-glass";
+          div.innerHTML = `
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                <strong style="font-size:16px;color:#fff;">${escapeHtml(w.word)}</strong>
+                <span style="font-size:11px;color:#5eead4;font-weight:700;">${escapeHtml(w.pos || "")}</span>
+                ${isMastered ? `<span style="font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(45,212,191,0.2);color:#5eead4;font-weight:700;">已掌握</span>` : ""}
+              </div>
+              <div style="font-size:13px;color:#7dd3fc;font-weight:600;margin-top:2px;">${escapeHtml(w.zh || "（待補齊釋義）")}</div>
+              <div style="font-size:11.5px;color:#cbd5e1;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(w.example || "")}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <button class="liquid-pill star-btn" style="width:36px;height:36px;font-size:15px;" onclick="speakText('${w.word.replace(/'/g, "\\'")}')" aria-label="朗讀">🔊</button>
+              <button class="liquid-pill star-btn ${isFav ? "is-fav" : ""}" style="width:36px;height:36px;font-size:17px;" onclick="toggleBankFav('${w.id}','${w.word.replace(/'/g, "\\'")}',this)" aria-label="最愛">${isFav ? "★" : "☆"}</button>
+            </div>
+          `;
+          frag.appendChild(div);
+        });
+        container.innerHTML = "";
+        container.appendChild(frag);
+      }
+
+      document.getElementById("btn-load-more").classList.toggle("hidden", visible.length >= list.length);
+    }
+
+    function loadMoreBankWords() {
+      bankPage += 1;
+      renderWordBank();
+    }
+
+    function toggleBankFav(id, word, btn) {
+      const added = toggleFavoriteById(id, word);
+      updateStarButton(btn, added);
+      if (state.activeCategory === "favorites" && !added) renderWordBank();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[s]));
+    }
+
+    // ==================== 10. MODALS: SINGLE ADD, 5000-WORD IMPORT & BACKUP ====================
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function openImportModal() {
+      document.getElementById("batch-stats").classList.add("hidden");
+      openModal("modal-import");
+    }
+
+    function switchImportTab(tab) {
+      document.getElementById("itab-single").classList.toggle("active", tab === "single");
+      document.getElementById("itab-batch").classList.toggle("active", tab === "batch");
+      document.getElementById("panel-single").classList.toggle("hidden", tab !== "single");
+      document.getElementById("panel-batch").classList.toggle("hidden", tab !== "batch");
+    }
+
+    function handleSingleAdd(e) {
+      e.preventDefault();
+      const word = document.getElementById("in-word").value.trim();
+      const pos = document.getElementById("in-pos").value;
+      const category = document.getElementById("in-cat").value;
+      const zh = document.getElementById("in-zh").value.trim();
+      const en = document.getElementById("in-en").value.trim();
+      const example = document.getElementById("in-ex").value.trim();
+      if (!word || !zh) return;
+
+      const entry = {
+        id: `c_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        category, word, pos, ipa: "", zh, en, example,
+        prompt: `試著用 "${word}" 造一個日常或工作相關的句子。`
+      };
+      state.customWords.unshift(entry);
+      saveState();
+      e.target.reset();
+      closeModal("modal-import");
+      renderWordBank();
+      showToast(`✓ 已新增單字「${word}」`);
+    }
+
+    function handleBatchFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById("batch-textarea").value = ev.target.result || "";
+        showToast(`已載入檔案：${file.name}`);
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    function downloadSampleCsv() {
+      const csv = "word,zh,en,example\nresilient,有韌性的,Able to recover quickly from difficulties.,She remained resilient despite the setbacks.\ncompromise,妥協,An agreement reached by mutual concessions.,Both sides reached a fair compromise.\n";
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "active_vocab_sample.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function executeBatchImport() {
+      const raw = document.getElementById("batch-textarea").value.trim();
+      if (!raw) { showToast("請先貼上單字或上傳檔案"); return; }
+
+      const targetCat = document.getElementById("batch-cat").value;
+      const filterBasic = document.getElementById("chk-filter-basic").checked;
+      const existingSet = new Set(getAllWords().map(w => w.word.toLowerCase()));
+
+      let parsedItems = [];
+      if (raw.startsWith("[")) {
+        try {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) parsedItems = arr;
+        } catch (err) {
+          showToast("JSON 格式解析失敗");
+          return;
+        }
+      } else {
+        const lines = raw.split(/\r?\n/);
+        lines.forEach((line, idx) => {
+          const trimmed = line.trim();
+          if (!trimmed) return;
+          if (idx === 0 && /^word\s*,/i.test(trimmed)) return; // skip CSV header
+          const parts = trimmed.split(",").map(p => p.trim().replace(/^"|"$/g, ""));
+          parsedItems.push({
+            word: parts[0] || "",
+            zh: parts[1] || "",
+            en: parts[2] || "",
+            example: parts[3] || ""
+          });
+        });
+      }
+
+      let imported = 0, filteredBasic = 0, skippedDup = 0;
+      const batchNew = [];
+
+      for (let i = 0; i < parsedItems.length; i++) {
+        const item = parsedItems[i];
+        const w = String(item.word || "").trim();
+        if (!w || w.length < 2) continue;
+        const lower = w.toLowerCase();
+
+        if (filterBasic && BASIC_1200_WORDS.has(lower)) {
+          filteredBasic++;
+          continue;
+        }
+        if (existingSet.has(lower)) {
+          skippedDup++;
+          continue;
+        }
+        existingSet.add(lower);
+        batchNew.push({
+          id: `imp_${Date.now()}_${i}`,
+          category: item.category || targetCat,
+          word: w,
+          pos: item.pos || "",
+          ipa: item.ipa || "",
+          zh: item.zh || "",
+          en: item.en || "",
+          example: item.example || "",
+          prompt: `試著用 "${w}" 造一個日常會話句子。`
+        });
+        imported++;
+      }
+
+      if (batchNew.length > 0) {
+        state.customWords = [...batchNew, ...state.customWords];
+        saveState();
+        bankPage = 1;
+        renderWordBank();
+      }
+
+      const statsEl = document.getElementById("batch-stats");
+      statsEl.innerHTML = `✅ 成功匯入 <strong>${imported}</strong> 個單字 ｜ 🧹 已過濾基礎 1200 單：<strong>${filteredBasic}</strong> 個 ｜ 🔁 略過重複：<strong>${skippedDup}</strong> 個`;
+      statsEl.classList.remove("hidden");
+      showToast(`批次匯入完成！新增 ${imported} 個單字`);
+    }
+
+    function openStatsModal() {
+      const all = getAllWords();
+      const masteredSet = new Set(state.masteredIds);
+      const masteredCount = all.filter(w => masteredSet.has(w.id)).length;
+      const pct = all.length > 0 ? Math.round((masteredCount / all.length) * 100) : 0;
+      const qAcc = state.quizStats.total > 0 ? Math.round((state.quizStats.correct / state.quizStats.total) * 100) : 0;
+
+      document.getElementById("stat-pct").textContent = `${pct}%`;
+      document.getElementById("stat-bar").style.width = `${pct}%`;
+      document.getElementById("stat-streak").textContent = state.streak;
+      document.getElementById("stat-favs").textContent = state.favoriteIds.length;
+      document.getElementById("stat-quiz-acc").textContent = `${qAcc}%`;
+      openModal("modal-stats");
+    }
+
+    function exportProgressJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `active_vocab_backup_${getTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("已匯出學習進度備份檔 (.json)");
+    }
+
+    function importProgressJson(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (typeof parsed !== "object" || !parsed) throw new Error();
+          state = { ...state, ...parsed };
+          saveState();
+          setCategory(state.activeCategory || "all");
+          closeModal("modal-stats");
+          showToast("✓ 學習進度已成功還原！");
+        } catch (err) {
+          showToast("備份檔格式錯誤，無法還原");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    function openResetConfirm() {
+      closeModal("modal-stats");
+      openModal("modal-reset");
+    }
+
+    function confirmResetProgress() {
+      state.masteredIds = [];
+      state.reviewIds = [];
+      state.quizStats = { total: 0, correct: 0 };
+      state.currentCardId = null;
+      saveState();
+      closeModal("modal-reset");
+      rebuildDeck(true);
+      renderFlashcard();
+      if (currentTab === "wordbank") renderWordBank();
+      showToast("學習進度已重設完成");
+    }
+
+    // ==================== 11. BOOTSTRAP ====================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      updateHeaderUI();
+      initCardInteractions();
+
+      // Restore active category chip highlight
+      document.querySelectorAll(".cat-chip").forEach(btn => {
+        btn.classList.remove("active", "fav-active");
+        if (btn.dataset.cat === state.activeCategory) {
+          btn.classList.add(state.activeCategory === "favorites" ? "fav-active" : "active");
+        }
+      });
+
+      rebuildDeck(false);
+      renderFlashcard();
+      if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+    });
+  </script>
+</body>
+</html>
