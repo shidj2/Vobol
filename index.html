@@ -3,7 +3,119 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vocab Lab" />
+  <meta name="theme-color" content="#050b14" />
   <title>Active Vocab Lab | Liquid Glass 進階單字實驗室</title>
+  <!-- Static Inline SVG Favicon Fallback -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%232dd4bf'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='32' fill='%23050b14'/%3E%3Ccircle cx='64' cy='64' r='44' fill='url(%23g)' opacity='0.9'/%3E%3Ctext x='64' y='78' text-anchor='middle' font-family='Inter,sans-serif' font-weight='800' font-size='44' fill='%2304101f'%3EV+%3C/text%3E%3C/svg%3E" />
+  <!-- Dynamic High-Res PNG App Icon (180x180 & 512x512) + Standalone Web App Manifest -->
+  <script>
+    (function initPwaIconAndManifest() {
+      try {
+        function renderLiquidIcon(size) {
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+
+          // Deep dark navy/slate backdrop
+          const bg = ctx.createLinearGradient(0, 0, size, size);
+          bg.addColorStop(0, "#0b1936");
+          bg.addColorStop(0.55, "#050b14");
+          bg.addColorStop(1, "#03060f");
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, size, size);
+
+          // Soft ambient cyan/teal aura behind orb
+          const glow = ctx.createRadialGradient(size * 0.5, size * 0.5, size * 0.08, size * 0.5, size * 0.5, size * 0.48);
+          glow.addColorStop(0, "rgba(56, 189, 248, 0.42)");
+          glow.addColorStop(0.6, "rgba(45, 212, 191, 0.16)");
+          glow.addColorStop(1, "rgba(5, 11, 20, 0)");
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, size, size);
+
+          // Glowing cyan-teal Liquid Glass orb
+          const r = size * 0.34;
+          const cx = size * 0.5;
+          const cy = size * 0.5;
+          const orbGrad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+          orbGrad.addColorStop(0, "#38bdf8");
+          orbGrad.addColorStop(0.55, "#22d3ee");
+          orbGrad.addColorStop(1, "#2dd4bf");
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fillStyle = orbGrad;
+          ctx.fill();
+
+          // Specular curved glass highlight on upper-left rim
+          const spec = ctx.createRadialGradient(cx - r * 0.32, cy - r * 0.38, r * 0.05, cx - r * 0.15, cy - r * 0.2, r * 0.9);
+          spec.addColorStop(0, "rgba(255, 255, 255, 0.78)");
+          spec.addColorStop(0.35, "rgba(255, 255, 255, 0.22)");
+          spec.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fillStyle = spec;
+          ctx.fill();
+
+          // Crisp rim border
+          ctx.lineWidth = Math.max(2, size * 0.014);
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+          ctx.stroke();
+
+          // Bold "V+" emblem
+          ctx.fillStyle = "#04101f";
+          ctx.font = `800 ${Math.round(size * 0.34)}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("V+", cx, cy + size * 0.025);
+
+          return canvas.toDataURL("image/png");
+        }
+
+        const icon180 = renderLiquidIcon(180);
+        const icon512 = renderLiquidIcon(512);
+
+        const appleTouch = document.createElement("link");
+        appleTouch.rel = "apple-touch-icon";
+        appleTouch.sizes = "180x180";
+        appleTouch.href = icon180;
+        document.head.appendChild(appleTouch);
+
+        const pngFavicon = document.createElement("link");
+        pngFavicon.rel = "icon";
+        pngFavicon.type = "image/png";
+        pngFavicon.sizes = "180x180";
+        pngFavicon.href = icon180;
+        document.head.appendChild(pngFavicon);
+
+        const manifest = {
+          name: "Active Vocab Lab",
+          short_name: "Vocab Lab",
+          description: "CEFR B2→C1 日常會話・理工・財經主動輸出單字實驗室",
+          start_url: ".",
+          display: "standalone",
+          orientation: "portrait",
+          background_color: "#050b14",
+          theme_color: "#050b14",
+          icons: [
+            { src: icon180, sizes: "180x180", type: "image/png", purpose: "any" },
+            { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const manifestLink = document.createElement("link");
+        manifestLink.rel = "manifest";
+        manifestLink.href = URL.createObjectURL(blob);
+        document.head.appendChild(manifestLink);
+      } catch (e) {
+        // Fallback to static inline SVG favicon
+      }
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -11,6 +123,8 @@
     :root {
       --sat: env(safe-area-inset-top, 0px);
       --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
       --glass-bg: linear-gradient(145deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.04) 55%, rgba(255,255,255,0.09) 100%);
       --glass-bg-strong: linear-gradient(155deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.06) 52%, rgba(255,255,255,0.12) 100%);
       --glass-shadow: inset 0 1.5px 1.5px rgba(255,255,255,0.48), inset 0 -1px 2px rgba(255,255,255,0.14), inset 1px 0 1px rgba(120,240,255,0.18), 0 22px 48px rgba(0,0,0,0.52), 0 6px 18px rgba(0,0,0,0.28);
@@ -29,17 +143,25 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
     html, body {
       margin: 0;
       padding: 0;
       min-height: 100%;
-      background-color: #050914;
+      background-color: #050b14;
       color: var(--text-primary);
       font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-      overscroll-behavior-y: contain;
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
       -webkit-font-smoothing: antialiased;
+    }
+
+    input, textarea, select {
+      -webkit-user-select: text;
+      user-select: text;
     }
 
     body {
@@ -48,6 +170,8 @@
       flex-direction: column;
       padding-top: var(--sat);
       padding-bottom: calc(92px + var(--sab));
+      padding-left: var(--sal);
+      padding-right: var(--sar);
       overflow-x: hidden;
     }
 
@@ -222,70 +346,57 @@
     }
 
     /* Header */
-    .top-header {
+    .top-bar {
       position: sticky;
       top: 0;
       z-index: 30;
-      padding: 10px 14px 8px;
       width: 100%;
+      padding: calc(8px + var(--sat)) calc(14px + env(safe-area-inset-right, 0px)) 6px calc(14px + env(safe-area-inset-left, 0px));
     }
 
-    .header-inner {
+    .top-bar-inner {
       max-width: 520px;
       margin: 0 auto;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 8px;
-      padding: 8px 12px;
-      border-radius: 26px;
-    }
-
-    .brand-group {
-      display: flex;
-      align-items: center;
       gap: 10px;
+    }
+
+    .quote-block {
+      flex: 1;
       min-width: 0;
+      padding: 6px 12px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 100%);
+      border: 1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.28), 0 8px 20px rgba(0,0,0,0.25);
+      cursor: pointer;
+      transition: transform 0.16s ease, opacity 0.2s ease, border-color 0.2s ease;
     }
 
-    .brand-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.75), rgba(45, 212, 191, 0.72));
-      box-shadow: inset 0 1.5px 2px rgba(255,255,255,0.75), 0 6px 16px rgba(56, 189, 248, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 16px;
-      color: #04101f;
-      flex-shrink: 0;
+    .quote-block:active {
+      transform: scale(0.98);
+      border-color: rgba(125, 211, 252, 0.45);
     }
 
-    .brand-title {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
+    .quote-text {
       margin: 0;
-      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
     }
 
-    .brand-sub {
+    .quote-author {
+      margin: 2px 0 0;
       font-size: 10.5px;
-      color: #cbd5e1;
-      margin: 1px 0 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
+      font-weight: 500;
+      color: #7dd3fc;
+      opacity: 0.9;
     }
 
     .hdr-btn {
@@ -296,6 +407,19 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .card-speed-btn {
+      height: 36px;
+      padding: 0 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #e0f2fe;
       white-space: nowrap;
     }
 
@@ -728,7 +852,7 @@
       right: 0;
       bottom: 0;
       z-index: 35;
-      padding: 8px 14px max(12px, var(--sab));
+      padding: 8px calc(14px + var(--sar)) max(12px, var(--sab)) calc(14px + var(--sal));
       pointer-events: none;
     }
 
@@ -878,26 +1002,18 @@
   <!-- Toast Container -->
   <div id="toast-wrap" class="toast-wrap"></div>
 
-  <!-- Top Header -->
-  <header class="top-header">
-    <div class="header-inner liquid-glass">
-      <div class="brand-group">
-        <div class="brand-logo">V+</div>
-        <div style="min-width:0;">
-          <h1 class="brand-title crisp-text">Active Vocab Lab</h1>
-          <p class="brand-sub">CEFR B2→C1 • 日常會話・理工・財經主動輸出</p>
-        </div>
+  <!-- Top Bar: Random English Motivational Quote + Top-Right Progress Pill -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div id="quote-block" class="quote-block" onclick="renderRandomQuote(true)" title="點擊切換下一句英文勵志名言">
+        <p id="quote-text" class="quote-text crisp-text">“Small steps every day lead to massive results.”</p>
+        <p id="quote-author" class="quote-author">— Daily Motivation • 點擊換一句</p>
       </div>
-      <div class="header-actions">
-        <button id="btn-speed" class="liquid-pill hdr-btn" onclick="toggleSpeechRate()" title="切換語速">
-          <span>🔊</span><span id="speed-label">1.0x</span>
-        </button>
-        <button id="btn-stats" class="liquid-pill hdr-btn" onclick="openStatsModal()" title="學習進度與備份">
-          <span>🔥 <span id="hdr-streak">1</span>天</span>
-          <span style="opacity:0.45;">|</span>
-          <span style="color:#5eead4;"><span id="hdr-mastered">0</span>/<span id="hdr-total">0</span></span>
-        </button>
-      </div>
+      <button id="btn-stats" class="liquid-pill hdr-btn" onclick="openStatsModal()" title="學習進度與備份">
+        <span>🔥 <span id="hdr-streak">1</span>天</span>
+        <span style="opacity:0.45;">|</span>
+        <span style="color:#5eead4;"><span id="hdr-mastered">0</span>/<span id="hdr-total">0</span></span>
+      </button>
     </div>
   </header>
 
@@ -933,7 +1049,12 @@
           <div id="card-front" class="card-face liquid-glass liquid-glass-card">
             <div class="card-top-row">
               <span id="fc-cat-badge" class="cat-tag">日常會話進階</span>
-              <button id="fc-front-star" class="liquid-pill star-btn" onclick="event.stopPropagation(); toggleCurrentFavorite();" aria-label="加入最愛">☆</button>
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                <button class="liquid-pill card-speed-btn" onclick="event.stopPropagation(); toggleSpeechRate();" title="切換語速" aria-label="切換語速">
+                  <span>🔊</span><span class="speed-label">1.0x</span>
+                </button>
+                <button id="fc-front-star" class="liquid-pill star-btn" onclick="event.stopPropagation(); toggleCurrentFavorite();" aria-label="加入最愛">☆</button>
+              </div>
             </div>
 
             <div class="front-center">
@@ -959,7 +1080,10 @@
                   <span id="fc-back-ipa" class="ipa-text" style="font-size:12px;">/ˌoʊvərˈwelmd/</span>
                 </div>
               </div>
-              <div style="display:flex;gap:6px;flex-shrink:0;">
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                <button class="liquid-pill card-speed-btn" onclick="event.stopPropagation(); toggleSpeechRate();" title="切換語速" aria-label="切換語速">
+                  <span class="speed-label">1.0x</span>
+                </button>
                 <button class="liquid-pill star-btn" style="width:36px;height:36px;font-size:16px;" onclick="event.stopPropagation(); speakCurrentWord();" aria-label="發音">🔊</button>
                 <button id="fc-back-star" class="liquid-pill star-btn" style="width:36px;height:36px;font-size:18px;" onclick="event.stopPropagation(); toggleCurrentFavorite();" aria-label="加入最愛">☆</button>
               </div>
@@ -1207,20 +1331,9 @@
         </label>
         <button class="liquid-pill action-btn-review" style="height:44px;font-size:13px;font-weight:700;margin-top:4px;" onclick="openResetConfirm()">重設學習進度</button>
       </div>
-    </div>
-  </div>
 
-  <!-- ==================== MODAL 3: RESET CONFIRM ==================== -->
-  <div id="modal-reset" class="modal-overlay" onclick="if(event.target===this) closeModal('modal-reset')">
-    <div class="modal-card liquid-glass" style="max-width:340px;text-align:center;">
-      <div style="font-size:32px;margin-bottom:8px;">⚠️</div>
-      <h3 style="margin:0 0 6px;font-size:17px;font-weight:800;">確定要重設學習進度嗎？</h3>
-      <p style="font-size:12.5px;color:#cbd5e1;margin:0 0 16px;line-height:1.5;">
-        這將清除已掌握、待複習與測驗統計（你收藏的「我的最愛」與「自訂／匯入單字」將會保留）。
-      </p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <button class="liquid-pill" style="height:44px;font-weight:700;" onclick="closeModal('modal-reset')">取消</button>
-        <button class="liquid-pill action-btn-review" style="height:44px;font-weight:800;background:rgba(244,63,94,0.38);" onclick="confirmResetProgress()">確認重設</button>
+      <div id="pwa-install-tip" class="glass-subpanel hidden" style="margin-top:12px;margin-bottom:0;font-size:12px;color:#bae6fd;line-height:1.5;">
+        📱 <strong>全螢幕 App 體驗提示：</strong>目前正在瀏覽器中檢視。點選瀏覽器選單的<strong>「加入主畫面」</strong>，即可在手機桌面建立專屬 V+ 圖示並以無網址列全螢幕模式使用！
       </div>
     </div>
   </div>
@@ -1418,6 +1531,51 @@
       finance: "財經與市場動態"
     };
 
+    const MOTIVATIONAL_QUOTES = [
+      { text: "Small steps every day lead to massive results.", author: "Daily Mindset" },
+      { text: "Consistency beats intensity every single time.", author: "Habit Lab" },
+      { text: "Fluency is built one word at a time.", author: "Language Craft" },
+      { text: "Your future self will thank you for today's effort.", author: "Keep Going" },
+      { text: "Done is better than perfect. Speak up anyway.", author: "Active Output" },
+      { text: "Every expert was once a beginner who refused to quit.", author: "Helen Hayes" },
+      { text: "A new language is a new life.", author: "Persian Proverb" },
+      { text: "Mistakes are proof that you are actively trying.", author: "Growth Mindset" },
+      { text: "Discipline is choosing what you want most over what you want now.", author: "Abraham Lincoln" },
+      { text: "The limits of my language mean the limits of my world.", author: "Ludwig Wittgenstein" },
+      { text: "Progress, not perfection, is what builds confidence.", author: "Daily Focus" },
+      { text: "Ten minutes a day compounds into fluency.", author: "Compound Effect" },
+      { text: "Speak with confidence, even before you feel ready.", author: "Active Output" },
+      { text: "Success is the sum of small efforts, repeated day in and day out.", author: "Robert Collier" },
+      { text: "Focus on being better than you were yesterday.", author: "Daily Mindset" },
+      { text: "Knowledge grows when you use it out loud.", author: "Active Recall" },
+      { text: "The secret of getting ahead is getting started.", author: "Mark Twain" },
+      { text: "Stay curious, stay persistent, stay sharp.", author: "Lifelong Learner" },
+      { text: "What feels hard today will become your warm-up tomorrow.", author: "Growth Mindset" },
+      { text: "Don't count the days; make the days count.", author: "Muhammad Ali" },
+      { text: "Clarity comes from action, not overthinking.", author: "Marie Forleo" },
+      { text: "Little by little, a little becomes a lot.", author: "Tanzanian Proverb" },
+      { text: "You don't have to be great to start, but you have to start to be great.", author: "Zig Ziglar" },
+      { text: "Mastery is a quiet daily practice.", author: "Craftsmanship" },
+      { text: "Turn passive vocabulary into active power.", author: "Active Output" },
+      { text: "One page, one sentence, one step closer.", author: "Daily Focus" },
+      { text: "Great things never came from comfort zones.", author: "Growth Mindset" },
+      { text: "Believe you can and you're halfway there.", author: "Theodore Roosevelt" }
+    ];
+    let currentQuoteIndex = -1;
+
+    function renderRandomQuote(isCycle = false) {
+      let nextIdx = Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length);
+      if (MOTIVATIONAL_QUOTES.length > 1 && nextIdx === currentQuoteIndex) {
+        nextIdx = (nextIdx + 1) % MOTIVATIONAL_QUOTES.length;
+      }
+      currentQuoteIndex = nextIdx;
+      const q = MOTIVATIONAL_QUOTES[currentQuoteIndex];
+      const textEl = document.getElementById("quote-text");
+      const authorEl = document.getElementById("quote-author");
+      if (textEl) textEl.textContent = `“${q.text}”`;
+      if (authorEl) authorEl.textContent = `— ${q.author}`;
+    }
+
     // ==================== 3. STATE & PERSISTENCE (localStorage) ====================
     const STORAGE_KEY = "active_vocab_lab_liquid_v2";
     let storageAvailable = true;
@@ -1513,6 +1671,12 @@
     }
 
     // ==================== 4. UI HELPERS & TTS ====================
+    function triggerHaptic(ms = 12) {
+      try {
+        if (navigator.vibrate) navigator.vibrate(ms);
+      } catch (e) {}
+    }
+
     function showToast(msg) {
       const wrap = document.getElementById("toast-wrap");
       const el = document.createElement("div");
@@ -1556,12 +1720,15 @@
       document.getElementById("hdr-streak").textContent = state.streak;
       document.getElementById("hdr-mastered").textContent = masteredCount;
       document.getElementById("hdr-total").textContent = all.length;
-      document.getElementById("speed-label").textContent = `${state.speechRate.toFixed(1)}x`;
+      document.querySelectorAll(".speed-label").forEach(el => {
+        el.textContent = `${state.speechRate.toFixed(1)}x`;
+      });
       document.getElementById("fav-chip-count").textContent = state.favoriteIds.length;
     }
 
     // ==================== 5. NAVIGATION & CATEGORY ====================
     function switchTab(tab) {
+      triggerHaptic(10);
       currentTab = tab;
       ["flashcard", "quiz", "wordbank"].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
@@ -1685,6 +1852,7 @@
 
     function flipCard() {
       if (!getCurrentCard()) return;
+      triggerHaptic(10);
       isFlipped = !isFlipped;
       document.getElementById("card-inner").classList.toggle("is-flipped", isFlipped);
     }
@@ -1692,6 +1860,7 @@
     function rateCurrentCard(action) {
       const card = getCurrentCard();
       if (!card) return;
+      triggerHaptic(action === "mastered" ? 16 : 12);
 
       if (action === "mastered") {
         if (!state.masteredIds.includes(card.id)) state.masteredIds.push(card.id);
@@ -1718,6 +1887,7 @@
     }
 
     function toggleFavoriteById(wordId, wordLabel = "") {
+      triggerHaptic(12);
       const idx = state.favoriteIds.indexOf(wordId);
       let added = false;
       if (idx >= 0) {
@@ -1923,7 +2093,7 @@
     function handleQuizChoice(selected, btnEl) {
       if (quizAnswered || !currentQuiz) return;
       quizAnswered = true;
-
+      triggerHaptic(14);
       const target = currentQuiz.target;
       const isCorrect = selected.id === target.id;
       state.quizStats.total += 1;
@@ -2186,6 +2356,10 @@
       document.getElementById("stat-streak").textContent = state.streak;
       document.getElementById("stat-favs").textContent = state.favoriteIds.length;
       document.getElementById("stat-quiz-acc").textContent = `${qAcc}%`;
+
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      document.getElementById("pwa-install-tip").classList.toggle("hidden", isStandalone);
+
       openModal("modal-stats");
     }
 
@@ -2242,6 +2416,7 @@
     // ==================== 11. BOOTSTRAP ====================
     window.addEventListener("DOMContentLoaded", () => {
       loadState();
+      renderRandomQuote(false);
       updateHeaderUI();
       initCardInteractions();
 
